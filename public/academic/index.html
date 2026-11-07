@@ -4,8 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phi Bui</title>
-<meta name="description" content="Phi Bui, PhD student in Urban Systems at NYU Tandon. Measurement uncertainty in repeat and autonomous scanning of urban infrastructure.">
+<meta name="description" content="Phi Bui, PhD student in Urban Systems at NYU Tandon. Measurement uncertainty in repeat LiDAR scans of urban infrastructure and its consequences for autonomous decision-making.">
+<meta name="author" content="Philip Bui">
+<link rel="canonical" href="https://phbui.github.io/academic/">
+<meta property="og:title" content="Phi Bui, PhD student in Urban Systems at NYU Tandon">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://phbui.github.io/academic/">
+<meta property="og:image" content="https://phbui.github.io/academic/assets/phi.jpg">
+<meta property="og:image:alt" content="Portrait of Phi Bui">
+<meta property="og:description" content="Measurement uncertainty in repeat LiDAR scans of urban infrastructure and its consequences for autonomous decision-making.">
+<meta name="twitter:card" content="summary">
+<link rel="me" href="https://github.com/phbui">
 <link rel="icon" href="assets/favicon.ico">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfilePage",
+ "mainEntity":{"@type":"Person","name":"Philip Bui","alternateName":"Phi Bui",
+  "url":"https://phbui.github.io/academic/",
+  "image":"https://phbui.github.io/academic/assets/phi.jpg",
+  "email":"mailto:phi.bui@nyu.edu",
+  "jobTitle":"PhD student, Urban Systems",
+  "affiliation":{"@type":"CollegeOrUniversity","name":"NYU Tandon School of Engineering","url":"https://engineering.nyu.edu/"},
+  "alumniOf":[{"@type":"CollegeOrUniversity","name":"Tufts University"},{"@type":"CollegeOrUniversity","name":"Worcester Polytechnic Institute"}],
+  "sameAs":["https://github.com/phbui","https://scholar.google.com/citations?user=wFBXu1sAAAAJ","https://www.linkedin.com/in/phi-bui/"]}}
+</script>
 <style>
   :root{
     --bg:#fbfaf7; --fg:#1c1b19; --muted:#5f5c55; --line:#dcd8cf; --accent:#2f5d50; --card:#fff;
@@ -23,9 +44,13 @@
   h1{font-size:30px;margin:0 0 4px;letter-spacing:-.01em}
   .role{color:var(--muted);margin:0 0 10px}
   .links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+  .links a{padding:4px 0}
   a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
   a:hover{border-bottom-color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  p a,li a,.pub a{text-decoration:underline;text-underline-offset:2px}
   h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:34px 0 10px}
+  h3{font-size:14px;font-weight:400;font-style:italic;color:var(--muted);margin:18px 0 6px}
   p{margin:10px 0}
   .pub{margin:12px 0;padding-left:0}
   .pub .t{font-weight:700}
@@ -44,83 +69,98 @@
   <img class="photo" src="assets/phi.jpg" alt="Phi Bui" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 150%22><rect width=%22150%22 height=%22150%22 fill=%22%23e4efea%22/><text x=%2275%22 y=%2290%22 text-anchor=%22middle%22 font-family=%22Georgia%22 font-size=%2248%22 fill=%22%232f5d50%22>Φ</text></svg>'">
   <div class="id">
     <h1>Phi Bui</h1>
-    <p class="role">PhD student, Urban Systems · Department of Civil, Urban, and Environmental Engineering · NYU Tandon School of Engineering<br>Advisor: <a href="https://engineering.nyu.edu/faculty/debra-laefer">Debra F. Laefer</a>, <a href="https://wp.nyu.edu/urbanmodeling/">Urban Modeling Group</a></p>
-    <div class="links">
+    <p class="role">PhD student, Urban Systems · Department of Civil, Urban, and Environmental Engineering · New York University (NYU) Tandon School of Engineering<br>Advisor: <a href="https://engineering.nyu.edu/faculty/debra-laefer">Debra F. Laefer</a>, <a href="https://wp.nyu.edu/urbanmodeling/">Urban Modeling Group</a></p>
+    <nav class="links" aria-label="Profile links">
       <a href="mailto:phi.bui@nyu.edu">phi.bui@nyu.edu</a>
       <a href="assets/Philip-Bui-CV.pdf">CV (PDF)</a>
       <a href="https://github.com/phbui">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=wFBXu1sAAAAJ">Google Scholar</a>
       <a href="https://www.linkedin.com/in/phi-bui/">LinkedIn</a>
       <a href="/">Portfolio</a>
-    </div>
+    </nav>
   </div>
 </header>
 
+<main>
 <h2>Research</h2>
-<p>My thesis is <i>Quantify, Standardize, Mitigate: Uncertainty in 3D Models of Urban Environments for Autonomous Decision-Making</i>. Two scans of the same unchanged street disagree. The thesis measures that disagreement on city-scale repeat lidar, states what a survey at a given point density can and cannot see, and turns the result into a calibrated bound per asset that a planner, an inspector, or a runtime supervisor for a learned policy can act on. The work sits between measurement science and machine learning: error budgets for repeat aerial scans, probability-of-detection curves for infrastructure features, and bounded reporting for autonomous systems.</p>
-<p>Before the PhD I spent a year at <a href="https://www.cyvl.com/">Cyvl</a> building lidar and imagery pipelines for municipal road networks, an internship at the Air Force Research Laboratory on multi-agent reinforcement learning, and a master's at Tufts on human-robot interaction. The through-line is the same question: when a machine reports on the physical world, how far can the report be trusted, and does it say so.</p>
+<p>Two scans of the same unchanged street disagree. My thesis, <i>Quantify, Standardize, Mitigate: Uncertainty in 3D Models of Urban Environments for Autonomous Decision-Making</i>, measures that disagreement on city-scale repeat light detection and ranging (LiDAR) surveys. It states which infrastructure features a survey at a given point density detects and which it misses. It turns the result into a calibrated bound per infrastructure asset for city planners, inspectors, and runtime supervisors of learned policies. The work spans measurement science and machine learning: error budgets for repeat aerial scans, probability-of-detection curves for infrastructure features, and bounded reporting for autonomous systems.</p>
+<p>Quantify (year 1) splits the disagreement between the 2007 and 2015 aerial scans of Dublin into sensor, resolution and scene terms, then retests the alignment share on the 2019 Brooklyn flight. Standardize (year 2) fits probability-of-detection curves for potholes, cracks, poles, wires and ruts against point density, and reports the feature size found 90% of the time at 95% confidence. Mitigate (year 3) fuses aerial, ground, fixed-sensor and open data into a calibrated bound per asset, and tests whether aiming sensors at the widest bounds beats a uniform sweep at equal budget. The pavement-panel manuscript below is the first result on this line.</p>
+<p>Before the PhD, I spent a year at <a href="https://www.cyvl.com/">Cyvl</a> building LiDAR and imagery pipelines for municipal road networks. I also completed an internship at the Air Force Research Laboratory (AFRL) on multi-agent reinforcement learning and a master's at Tufts University on human-robot interaction. In each role the recurring problem was the reliability of a machine's report on the physical world.</p>
 
 <h2>Publications and presentations</h2>
 <div class="pub">
   <div class="t">State-Wise Constrained Policy Shaping for Zero-Shot Runtime Behavior Steering</div>
-  <div>Thomas Howell, Phi Bui, Robert McPherson, Vasanth Sarathy</div>
-  <div class="v"><a href="https://aigovernance.github.io/">AAAI-26 Workshop on AI Governance (AIGOV)</a>, Singapore, 2026. Oral presentation. Peer-reviewed workshop paper. The full-paper version, "State-Wise Constrained Policy Shaping for Runtime Normative Supervision," is under review at the AAAI-27 Main Technical Track and advanced to Phase 2 in September 2026.</div>
+  <div>Thomas Howell, <b>Philip (Phi) Bui</b>, Robert McPherson, Vasanth Sarathy</div>
+  <div class="v"><a href="https://aigovernance.github.io/">Workshop on AI Governance (AIGOV)</a> at the Association for the Advancement of Artificial Intelligence (AAAI) Conference on Artificial Intelligence (AAAI-26), Singapore, 2026. Oral presentation of a peer-reviewed workshop paper. The full-paper version, "State-Wise Constrained Policy Shaping for Runtime Normative Supervision," is under review at the AAAI-27 Main Technical Track, where it passed the first review phase (Phase 2) in September 2026 and awaits a decision.</div>
 </div>
 <div class="pub">
   <div class="t">Scoring Rules Certify Reporting, Not Seeking: A Dilemma for Level-Based Rewards in Sequential, Embodied Perception</div>
-  <div>Phi Bui</div>
-  <div class="v"><a href="https://openreview.net/forum?id=y5JAU3DwZc">IROS 2026 Full-Shift Robot Co-Workers workshop</a>, Pittsburgh, 2026. Poster. Non-archival workshop.</div>
+  <div><b>Philip (Phi) Bui</b></div>
+  <div class="v"><a href="https://openreview.net/forum?id=y5JAU3DwZc">Full-Shift Robot Co-Workers workshop</a> at the IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS 2026), Pittsburgh, 2026. Poster at a non-archival workshop.</div>
 </div>
 <div class="pub">
   <div class="t">GailBot: A PyPI-Distributed Transcription Pipeline for Conversation-Analytic Research</div>
-  <div>Lab demonstration with Saul Albert, Umair Muhammad, J.P. de Ruiter</div>
-  <div class="v">ICCA 2026 workshop "Using AI within CA Workflows," University of Alberta, 2026.</div>
+  <div>Lab demonstration by <b>Philip (Phi) Bui</b> with Saul Albert, Umair Muhammad, and J.P. de Ruiter</div>
+  <div class="v">Conversation-analysis (CA) workshop "Using AI within CA Workflows" at the International Conference on Conversation Analysis (ICCA) 2026, University of Alberta, 2026.</div>
 </div>
-<p style="color:var(--muted);font-size:15px">Manuscripts under review and in preparation are listed on the <a href="assets/Philip-Bui-CV.pdf">CV</a>.</p>
+<div class="pub">
+  <div class="t">Ask Your City Anything</div>
+  <div><b>Philip (Phi) Bui</b>, with Noah Parker</div>
+  <div class="v">NYC UnSchool of Data 2026 (BetaNYC), New York, March 2026. Community-voted workshop and live demonstration of Model Context Protocol (MCP) servers over Cyvl's pavement data, street scans and imagery search, combined with the NYC Open Data and City of Boston MCP servers.</div>
+</div>
+<h3>Under review</h3>
+<div class="pub">
+  <div class="t">Regression to the Mean in Municipal Pavement Condition Panels: Why Year-over-Year Change Overstates Condition-Dependent Deterioration</div>
+  <div><b>Philip (Phi) Bui</b></div>
+  <div class="v">Sole-author manuscript submitted to Transportation Research Record, October 2026 (manuscript 26-02522). In the New York City panel, rater error accounts for about 15% of rating variance and non-persistent occasion effects for 38 to 56%, leaving less than half to the road's condition. Correcting for the noise cuts the apparent deterioration rate by 42% in New York City and 32% in San Francisco.</div>
+</div>
+<p style="color:var(--muted);font-size:15px">Manuscripts in preparation are listed on the <a href="assets/Philip-Bui-CV.pdf">CV</a>.</p>
 
 <h2>Honors and awards</h2>
 <ul>
-  <li class="item"><b>School of Engineering Ph.D. Fellowship, NYU Tandon School of Engineering</b> <span>· 2026. $95,119.</span></li>
-  <li class="item"><b>Environmental Technology Lab (ETL) Challenge, NYC Department of Environmental Protection</b> <span>· 2026. Cyvl's winning submission, selected to the 2026 cohort.</span></li>
-  <li class="item"><b>Honos Civicus Society, Jonathan M. Tisch College of Civic Life, Tufts University</b> <span>· 2025. Inducted for civic impact through Untitled LLC.</span></li>
-  <li class="item"><b>Upsilon Pi Epsilon, Computer Science Honor Society, WPI</b> <span>· 2021 to 2023. Inducted through the School of Arts and Sciences.</span></li>
+  <li class="item"><b>School of Engineering PhD Fellowship, NYU Tandon School of Engineering</b> <span>· 2026. $95,119 per year.</span></li>
+  <li class="item"><b>Environmental Technology Lab (ETL) Challenge, New York City (NYC) Department of Environmental Protection (DEP)</b> <span>· 2026. Cyvl's winning submission, selected for the 2026 cohort.</span></li>
+  <li class="item"><b>Honos Civicus Society, Jonathan M. Tisch College of Civic Life, Tufts University</b> <span>· 2025. Inducted for civic impact through Untitled LLC, a Boston arts collective.</span></li>
+  <li class="item"><b>Upsilon Pi Epsilon, Massachusetts Alpha Chapter, Worcester Polytechnic Institute (WPI)</b> <span>· 2021 to 2023. International honor society for the computing and information disciplines.</span></li>
 </ul>
 
 <h2>Experience</h2>
 <ul>
-  <li class="item"><b>School of Engineering Fellow, NYU Tandon</b> <span>· Aug 2026 to present. Research in the <a href="https://wp.nyu.edu/urbanmodeling/">Urban Modeling Group</a>, advised by Dr. Debra Laefer. Poster at the IROS 2026 Full-Shift Robot Co-Workers workshop.</span></li>
-  <li class="item"><b>Full-Stack Software Engineer, Cyvl</b> <span>· Aug 2025 to Aug 2026. Production pipelines that turn petabyte-scale lidar and street-level imagery into digital twins of municipal infrastructure. Designed the AI ingestion pipeline behind the winning NYC DEP ETL Challenge submission. Indexed 500k+ street-level images per city for sub-second semantic search. Built Model Context Protocol (MCP) servers with City of Boston leadership, so civic staff can query infrastructure data in plain language. An internal assignment on calibrated confidence scoring grew into my doctoral research.</span></li>
+  <li class="item"><b>School of Engineering Fellow, NYU Tandon</b> <span>· Aug 2026 to present. Research in the <a href="https://wp.nyu.edu/urbanmodeling/">Urban Modeling Group</a>, advised by Dr. Debra Laefer.</span></li>
+  <li class="item"><b>Full-Stack Software Engineer, Cyvl</b> <span>· Aug 2025 to Aug 2026. Developed production pipelines that turned petabyte-scale LiDAR and street-level imagery into three-dimensional (3D) models of municipal infrastructure. Designed the artificial intelligence (AI) ingestion pipeline behind the winning NYC DEP ETL Challenge submission. Indexed more than 500,000 street-level images per city for sub-second semantic search. Built MCP servers with City of Boston leadership. The servers let civic staff query infrastructure data in plain language. An internal assignment on calibrated confidence scoring became my doctoral research.</span></li>
   <li class="item"><b>Research Intern, AI Futures Collab, WPI</b> <span>· May to Sep 2025. Worked with Dr. Yunus Telliel on human-AI interfacing and literacy, and on the transparency and ethics of AI-driven media.</span></li>
-  <li class="item"><b>Swarm Robotics AI Research Intern, Air Force Research Laboratory</b> <span>· May to Aug 2025, Eglin AFB. Multi-agent reinforcement learning for swarm coordination under communication constraints.</span></li>
-  <li class="item"><b>Graduate Research Assistant, Human Interaction Lab, Tufts University</b> <span>· Jan to May 2025. Lead engineer of the back-end team for <a href="https://www.gailbot.ai/">GailBot</a>, a Docker-based, plugin-driven transcription pipeline for conversation-analytic research. Presented GailBot at ICCA 2026.</span></li>
-  <li class="item"><b>Full-Stack Software Engineer, enLabel</b> <span>· Jan 2024 to Jan 2025. React and TypeScript front end over an ASP.NET API. Resolved 50+ bugs and tickets in legacy code.</span></li>
+  <li class="item"><b>Swarm Robotics AI Research Intern, Air Force Research Laboratory</b> <span>· May to Aug 2025, Eglin Air Force Base. Multi-agent reinforcement learning for swarm coordination under communication constraints.</span></li>
+  <li class="item"><b>Graduate Research Assistant, Human Interaction Lab, Tufts University</b> <span>· Jan to May 2025. Lead engineer of the back-end team for <a href="https://www.gailbot.ai/">GailBot</a>, a Docker-based, plugin-driven transcription pipeline for conversation-analytic research.</span></li>
+  <li class="item"><b>Full-Stack Software Engineer, enLabel</b> <span>· Jan 2024 to Jan 2025. Built a React and TypeScript front end over an ASP.NET application programming interface (API). Resolved more than 50 bugs and tickets in legacy code.</span></li>
   <li class="item"><b>Website Developer, ProsperOn</b> <span>· Jun 2023 to Feb 2024. Financial-simulation web pages in React and TypeScript.</span></li>
 </ul>
 
 <h2>Projects and code</h2>
 <ul>
-  <li class="item"><b><a href="https://github.com/phbui/gestalt-core">Gestalt</a></b> <span>· Independent project, 2026. Local search over Markdown notes for Claude Code and Cursor: stella_en_400M_v5 dense vectors in SQLite, BM25 as the lexical fallback, and an optional Qwen3-Reranker-0.6B rerank. nDCG@10 of 0.794 on BEIR SciFact, 0.422 on NFCorpus and 0.572 on FiQA, with 95% bootstrap intervals and paired permutation tests. Apache-2.0, with a one-command rerun and a <a href="https://doi.org/10.5281/zenodo.23324594">Zenodo DOI</a>.</span></li>
-  <li class="item"><b><a href="https://github.com/phbui/civic-honesty-benchmark">civic-honesty-benchmark</a></b> <span>· a 596-question live-data benchmark of language-model agents over NYC street-pavement open data, run on ten model settings from six families with the evaluation environment as a factor. Gold answers are recomputed against the live API, and 44,541 episode records are released (v1.3.0). The paper is under review at ACM FAccT 2027.</span></li>
-  <li class="item"><b><a href="https://www.are.na/block/36403350">LLMs Can Be Judgy Too</a></b> <span>· Tufts, Dec 2024 to May 2025. A PPO framework that uses a fine-tuned LLM as a proxy human reward for generating facial expressions. The hybrid of LLM and human feedback matched the LLM-only accuracy with 32% less variance.</span></li>
-  <li class="item"><b><a href="https://github.com/phbui/real-time-captioning-extension">Caption Enrichment for Neurodivergent Users</a></b> <span>· Tufts, Jan to May 2025. A real-time captioning extension with a quantized Mistral-7B model that adds tone, sentiment, and intent. Under 200 ms latency, over 95% word accuracy, and two pilot studies.</span></li>
+  <li class="item"><b><a href="https://github.com/phbui/gestalt-core">Gestalt</a></b> <span>· Independent project, 2026. Local search over Markdown notes for Claude Code and Cursor: stella_en_400M_v5 dense vectors in SQLite, BM25 as the lexical fallback, and an optional reranking stage with Qwen3-Reranker-0.6B. Normalized discounted cumulative gain at rank 10 (nDCG@10) on the Benchmarking Information Retrieval (BEIR) suite: 0.794 on SciFact, 0.422 on NFCorpus and 0.572 on FiQA, against BM25 at 0.682, 0.322 and 0.248 on the same documents and queries. The dense leg alone beats BM25 on every set (p &lt; 0.0001), with 95% bootstrap intervals and paired permutation tests. Apache-2.0, with a one-command rerun and a <a href="https://doi.org/10.5281/zenodo.23324594">Zenodo DOI</a>.</span></li>
+  <li class="item"><b><a href="https://github.com/phbui/civic-honesty-benchmark">civic-honesty-benchmark</a></b> <span>· Independent project, 2026. A 596-question live-data benchmark of language-model agents over NYC street-pavement open data, run on ten model settings from six model families with the evaluation environment varied as an experimental factor. Gold answers are recomputed against the live NYC Open Data API, and 44,541 episode records are released (v1.3.0). The paper is under review at the Association for Computing Machinery (ACM) Conference on Fairness, Accountability, and Transparency (FAccT) 2027.</span></li>
+  <li class="item"><b><a href="https://www.are.na/block/36403350">LLMs Can Be Judgy Too</a></b> <span>· Tufts, Dec 2024 to May 2025. A Proximal Policy Optimization (PPO) framework that uses a fine-tuned large language model (LLM) as a proxy human reward for generating facial expressions. The hybrid of LLM and human feedback matched the accuracy of LLM-only feedback with 32% lower variance.</span></li>
+  <li class="item"><b><a href="https://github.com/phbui/real-time-captioning-extension">Caption Enrichment for Neurodivergent Users</a></b> <span>· Tufts, Jan to May 2025. A real-time captioning extension whose quantized Mistral-7B model adds tone, sentiment, and intent. It ran under 200 ms latency with over 95% word accuracy, and two pilot studies tested it.</span></li>
   <li class="item"><b><a href="https://github.com/phbui/sphero-swarm">Sphero swarm navigation</a></b> <span>· Tufts, Sep to Dec 2024. Overhead-camera Monte Carlo localization and probabilistic roadmaps for Sphero Bolt swarms. A follow-on study compared manual and autonomous control, and users preferred manual control.</span></li>
-  <li class="item"><b><a href="https://github.com/FinTech-MQP/Worcester-PermitPro">Worcester PermitPro</a></b> <span>· WPI Major Qualifying Project, Aug to Dec 2023. An AI-assisted land-acquisition platform built with the City of Worcester, now part of its low-income housing development pipeline.</span></li>
+  <li class="item"><b><a href="https://github.com/FinTech-MQP/Worcester-PermitPro">Worcester PermitPro</a></b> <span>· WPI Major Qualifying Project (senior capstone), Aug to Dec 2023. An AI-assisted land-acquisition platform built with the City of Worcester and now part of the city's low-income housing development pipeline.</span></li>
 </ul>
 
 <h2>Education</h2>
 <ul>
-  <li class="item"><b>PhD in Urban Systems</b> <span>· New York University Tandon School of Engineering, 2026 to present. School of Engineering PhD Fellowship. Thesis: <i>Quantify, Standardize, Mitigate: Uncertainty in 3D Models of Urban Environments for Autonomous Decision-Making</i>.</span></li>
+  <li class="item"><b>PhD in Urban Systems</b> <span>· NYU Tandon School of Engineering, 2026 to present.</span></li>
   <li class="item"><b>M.S. in Computer Science, Human-Robot Interaction</b> <span>· Tufts University, 2025.</span></li>
   <li class="item"><b>B.S. in Computer Science, with distinction</b> <span>· Worcester Polytechnic Institute, 2023.</span></li>
 </ul>
 
-<h2>Teaching and Service</h2>
+<h2>Teaching and service</h2>
 <ul>
-  <li class="item"><span>Instructor, "Infrastructure Intelligence" sessions, Public Innovation Institute × Cyvl summer program, 2025 to 2026.</span></li>
+  <li class="item"><span>Instructor, "Infrastructure Intelligence" sessions, Public Innovation Institute and Cyvl summer program, 2025 to 2026.</span></li>
   <li class="item"><span>Co-founder and Chief Logistics Officer, Untitled LLC, a Boston arts collective, 2023 to 2026.</span></li>
   <li class="item"><span>Freelance front-end developer and educator for local artists, 2023 to present.</span></li>
 </ul>
+</main>
 
-<footer>Updated October 2026.</footer>
+<footer>Updated November 2026.</footer>
 </div>
 </body>
 </html>
