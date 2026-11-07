@@ -83,14 +83,14 @@
 
 <main>
 <h2>Research</h2>
-<p>Two scans of the same unchanged street disagree. My thesis, <i>Quantify, Standardize, Mitigate: Uncertainty in 3D Models of Urban Environments for Autonomous Decision-Making</i>, measures that disagreement on city-scale repeat light detection and ranging (LiDAR) surveys. It states the infrastructure features that a survey at a given point density detects, and the features that escape detection. It converts these findings into a calibrated bound for each infrastructure asset. City planners, inspectors, and runtime supervisors of learned policies are its intended users.</p>
+<p>Two scans of the same unchanged street disagree. My thesis, <i>Quantify, Standardize, Mitigate: Uncertainty in 3D Models of Urban Environments for Autonomous Decision-Making</i>, measures that disagreement on city-scale repeat light detection and ranging (LiDAR) surveys. It states the infrastructure features that a survey at a given point density detects, and the features that escape detection. The result is a calibrated bound for each infrastructure asset, a stated range that holds at a stated confidence, for the planners, inspectors, and runtime supervisors who rely on the survey.</p>
 <p>The plan runs three years, one for each verb of the title. Quantify (year 1) splits the disagreement between the 2007 and 2015 aerial scans of Dublin into sensor, resolution, and scene terms. It then retests, on the 2019 Brooklyn flight, how much of the disagreement comes from scan alignment. Standardize (year 2) fits probability-of-detection curves for potholes, cracks, poles, wires, and ruts against point density, and reports the feature size found 90% of the time at 95% confidence. Mitigate (year 3) fuses aerial, ground, fixed-sensor, and open data into a calibrated bound per asset. It then tests whether aiming sensors at the widest bounds beats a uniform sweep at equal budget. The manuscript below on pavement condition panels measures rating noise in repeat surveys of road condition.</p>
 <p>Before the PhD, I spent a year at <a href="https://www.cyvl.com/">Cyvl</a> building LiDAR and imagery pipelines for municipal road networks. I also completed an internship at the Air Force Research Laboratory (AFRL) on multi-agent reinforcement learning and a master's at Tufts University on human-robot interaction.</p>
 
 <h2>Publications and presentations</h2>
 <div class="pub">
   <div class="t">State-Wise Constrained Policy Shaping for Zero-Shot Runtime Behavior Steering</div>
-  <div>Thomas Howell, <b>Philip (Phi) Bui</b>, Robert McPherson, Vasanth Sarathy</div>
+  <div>Thomas Howell, <b>Philip (Phi) Bui</b>, Robert McPherson, Dr. Vasanth Sarathy</div>
   <div class="v"><a href="https://aigovernance.github.io/">AI Governance Workshop: Alignment, Morality, Law, and Design (AIGOV)</a> at the Association for the Advancement of Artificial Intelligence (AAAI) Conference on Artificial Intelligence (AAAI-26), Singapore, 2026. Oral presentation of a peer-reviewed workshop paper. The full-paper version, "State-Wise Constrained Policy Shaping for Runtime Normative Supervision," is under review at the AAAI-27 Main Technical Track. It advanced to the second review phase (Phase 2) in September 2026 and awaits a decision.</div>
 </div>
 <div class="pub">
@@ -100,13 +100,13 @@
 </div>
 <div class="pub">
   <div class="t">GailBot: A PyPI-Distributed Transcription Pipeline for Conversation-Analytic Research</div>
-  <div>Lab demonstration by <b>Philip (Phi) Bui</b> with Saul Albert, Umair Muhammad, and J.P. de Ruiter</div>
+  <div>Presented by <b>Philip (Phi) Bui</b>. Lab demonstration with Dr. Saul Albert, Dr. Umair Muhammad, and Dr. J.P. de Ruiter</div>
   <div class="v">Conversation-analysis (CA) workshop "Using AI within CA Workflows" at the International Conference on Conversation Analysis (ICCA) 2026, University of Alberta, June 2026.</div>
 </div>
 <div class="pub">
   <div class="t">Ask Your City Anything</div>
   <div><b>Philip (Phi) Bui</b>, with Noah Parker</div>
-  <div class="v">NYC UnSchool of Data 2026 (BetaNYC), New York City (NYC), March 2026. Community-voted workshop and live demonstration of Model Context Protocol (MCP) servers that give an agent Cyvl's pavement data and street scans, and semantic search over its imagery. The demonstration combined them with the NYC Open Data and City of Boston MCP servers.</div>
+  <div class="v">NYC UnSchool of Data 2026 (BetaNYC), New York City (NYC), March 2026. Community-voted workshop and live demonstration of the Model Context Protocol (MCP) server that gives an agent Cyvl's pavement data and street scans, and semantic search over its imagery. The demonstration combined it with the NYC Open Data and City of Boston MCP servers.</div>
 </div>
 <h3>Under review</h3>
 <div class="pub">
@@ -118,7 +118,7 @@
 <h2>Honors and awards</h2>
 <ul>
   <li class="item"><b>School of Engineering PhD Fellowship, NYU Tandon School of Engineering</b> <span>· 2026. $95,119 per year.</span></li>
-  <li class="item"><b>Environmental Technology Lab (ETL) Challenge, NYC Department of Environmental Protection (DEP)</b> <span>· 2026. Cyvl's winning submission, selected for the 2026 cohort.</span></li>
+  <li class="item"><b>Environmental Tech Lab (ETL) Challenge, NYC Department of Environmental Protection (DEP)</b> <span>· 2026. Cyvl's winning submission, selected for the 2026 cohort.</span></li>
   <li class="item"><b>Honos Civicus Society, Jonathan M. Tisch College of Civic Life, Tufts University</b> <span>· 2025. Inducted for civic impact through Untitled LLC, a Boston arts collective.</span></li>
   <li class="item"><b>Upsilon Pi Epsilon, Massachusetts Alpha Chapter, Worcester Polytechnic Institute (WPI)</b> <span>· 2021 to 2023. International honor society for the computing and information disciplines.</span></li>
 </ul>
@@ -136,7 +136,7 @@
 
 <h2>Projects and code</h2>
 <ul>
-  <li class="item"><b><a href="https://github.com/phbui/gestalt-core">Gestalt</a></b> <span>· Independent project, 2026. Local search over Markdown notes for Claude Code and Cursor: stella_en_400M_v5 dense vectors in SQLite, BM25 as the lexical fallback, and an optional reranking stage with Qwen3-Reranker-0.6B. On the Benchmarking Information Retrieval (BEIR) suite, normalized discounted cumulative gain at rank 10 (nDCG@10) reaches 0.794 on SciFact, 0.422 on NFCorpus, and 0.572 on FiQA. BM25 scores 0.682, 0.322, and 0.248 on the same documents and queries. The dense vectors alone beat BM25 on all three sets (p &lt; 0.0001). The report gives 95% bootstrap intervals and paired permutation tests. Apache-2.0, with a one-command rerun and a <a href="https://doi.org/10.5281/zenodo.23324594">Zenodo Digital Object Identifier (DOI)</a>.</span></li>
+  <li class="item"><b><a href="https://github.com/phbui/gestalt-core">Gestalt</a></b> <span>· Independent project, 2026. Local search over Markdown notes for Claude Code and Cursor: stella_en_400M_v5 dense vectors in SQLite, BM25 as the lexical fallback, and an optional reranking stage with Qwen3-Reranker-0.6B. On the Benchmarking Information Retrieval (BEIR) suite, with the reranker, normalized discounted cumulative gain at rank 10 (nDCG@10) reaches 0.794 on SciFact, 0.422 on NFCorpus, and 0.572 on FiQA. BM25 scores 0.682, 0.322, and 0.248 on the same documents and queries. The dense vectors alone beat BM25 on all three sets (p &lt; 0.0001). The report gives 95% bootstrap intervals and paired permutation tests. Apache-2.0, with a one-command rerun and a <a href="https://doi.org/10.5281/zenodo.23324594">Zenodo Digital Object Identifier (DOI)</a>.</span></li>
   <li class="item"><b><a href="https://github.com/phbui/civic-honesty-benchmark">civic-honesty-benchmark</a></b> <span>· Independent project, 2026. A 596-question live-data benchmark of language-model agents over NYC street-pavement open data, run on ten model settings from six model families with the evaluation environment varied as an experimental factor. Gold answers are recomputed against the live NYC Open Data API, and 44,541 episode records are released (v1.3.0). The paper is under review at the Association for Computing Machinery (ACM) Conference on Fairness, Accountability, and Transparency (FAccT) 2027.</span></li>
   <li class="item"><b><a href="https://www.are.na/block/36403350">LLMs Can Be Judgy Too</a></b> <span>· Tufts, Dec 2024 to May 2025. A Proximal Policy Optimization framework that uses a fine-tuned large language model (LLM) as a proxy human reward for generating facial expressions. The hybrid of LLM and human feedback matched the accuracy of LLM-only feedback and had 32% lower variance.</span></li>
   <li class="item"><b><a href="https://github.com/phbui/real-time-captioning-extension">Caption Enrichment for Neurodivergent Users</a></b> <span>· Tufts, Jan to May 2025. A real-time captioning extension whose quantized Mistral-7B model added tone, sentiment, and intent. Two pilot studies tested it, with under 200 ms latency and over 95% word accuracy.</span></li>
@@ -153,7 +153,7 @@
 
 <h2>Teaching and service</h2>
 <ul>
-  <li class="item"><span>Instructor, "Infrastructure Intelligence" sessions, Public Innovation Institute and Cyvl summer program, 2025 to 2026.</span></li>
+  <li class="item"><span>Instructor, "Infrastructure Intelligence" sessions, Public Innovation Institute and Cyvl Summer Innovation Program, 2025 to 2026.</span></li>
   <li class="item"><span>Co-founder and Chief Logistics Officer, Untitled LLC, 2023 to 2026.</span></li>
   <li class="item"><span>Freelance front-end developer and educator for local artists, 2023 to present.</span></li>
 </ul>
