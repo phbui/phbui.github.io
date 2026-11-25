@@ -97,13 +97,12 @@ export const publications = [
     title: "Regression to the Mean in Municipal Pavement Condition Panels: Why Year-over-Year Change Overstates Condition-Dependent Deterioration",
     authors: "P. Bui",
     year: "2026",
-    status: "Submitted to Transportation Research Record",
+    status: "Manuscript",
     lines: [
       ["Regression to the Mean in Municipal Pavement"],
       ["Condition Panels: Why Year-over-Year Change"],
       ["Overstates Condition-Dependent Deterioration"],
-      ["P. Bui, 2026. Submitted to Transportation Research Record,"],
-      ["October 2026 (manuscript 26-02522)."],
+      ["P. Bui, 2026. Sole-author manuscript."],
     ],
   },
 ];
