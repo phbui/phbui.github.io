@@ -80,7 +80,6 @@ export const industry = [
       "Built a visual embedding pipeline over 500k+ street-level images per city for sub-second semantic retrieval.",
       "Extended pipelines that find pavement distress, signs, markings and above-ground assets.",
       "Built Model Context Protocol servers with City of Boston leadership for natural-language access to infrastructure data.",
-      "An internal assignment on calibrated confidence scoring grew into my doctoral research.",
     ],
     aboutLabel: "CYVL",
     aboutUrl: "https://www.cyvl.com/",

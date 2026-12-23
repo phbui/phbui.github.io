@@ -27,16 +27,13 @@ export const publications = [
   {
     id: "scps-full",
     title: "State-Wise Constrained Policy Shaping for Runtime Normative Supervision",
-    venue: "AAAI-27 Main Technical Track",
     year: "2026",
-    status: "Under review. Advanced to Phase 2, September 2026.",
+    status: "Manuscript",
     projectId: "metrics-driven-safe-rl-for-ai-driving",
     lines: [
       ["State-Wise Constrained Policy Shaping for"],
       ["Runtime Normative Supervision"],
-      ["Full-paper version of the AIGOV workshop paper."],
-      ["AAAI-27 Main Technical Track. Under review,"],
-      ["advanced to Phase 2 (September 2026)."],
+      ["Full-paper manuscript that extends the AIGOV workshop paper."],
     ],
   },
   {
@@ -72,7 +69,7 @@ export const publications = [
       ["P. Bui, 2026. Under review at ACM FAccT 2027."],
       ["Code and data: ", { text: "civic-honesty-benchmark", href: "https://github.com/phbui/civic-honesty-benchmark" }],
       ["Ten model settings from six families carry a prompted caveat"],
-      ["on 100% of answers and disclose a findable defect on 0% to 33%."],
+      ["on 100% of answers and disclose a findable defect on 0% to 32%."],
     ],
   },
   {
@@ -97,13 +94,12 @@ export const publications = [
     title: "Regression to the Mean in Municipal Pavement Condition Panels: Why Year-over-Year Change Overstates Condition-Dependent Deterioration",
     authors: "P. Bui",
     year: "2026",
-    status: "Submitted to Transportation Research Record",
+    status: "Manuscript",
     lines: [
       ["Regression to the Mean in Municipal Pavement"],
       ["Condition Panels: Why Year-over-Year Change"],
       ["Overstates Condition-Dependent Deterioration"],
-      ["P. Bui, 2026. Submitted to Transportation Research Record,"],
-      ["October 2026 (manuscript 26-02522)."],
+      ["P. Bui, 2026. Sole-author manuscript."],
     ],
   },
 ];
