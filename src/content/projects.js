@@ -12,11 +12,11 @@ const LINKEDIN = "https://www.linkedin.com/in/phi-bui/";
 
 export const projects = [
   {
-    id: "gestalt-core",
+    id: "gestalt-memory",
     title: "Gestalt",
     track: "academic",
     image: "gestaltCore",
-    link: "https://github.com/phbui/gestalt-core",
+    link: "https://github.com/phbui/gestalt-memory",
     text: "Local search over Markdown notes for coding agents. Dense vectors in SQLite with an optional reranker, scored on three public BEIR datasets.",
     dates: "2026",
     organization: "Independent project",
