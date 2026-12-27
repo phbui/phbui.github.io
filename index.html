@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>phi bui: the working model</title>
+<meta name="description" content="phi bui builds robots and tools for cities. this is a map of the world with his work on it.">
+<meta name="theme-color" content="">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='1.6' height='14' fill='%231c1b19'/%3E%3Crect x='4.6' y='1.6' width='9' height='6' fill='%23c8452d'/%3E%3C/svg%3E">
+<script>
+// the look is known before the first picture, so the page never flashes another one
+{
+  const u = new URLSearchParams(location.search);
+  let s;
+  try { s = localStorage.getItem('wm-look'); } catch {}
+  const root = document.documentElement;
+  root.dataset.style = u.get('look') || u.get('style') || s || '';
+  // when the scripts break or never come, the loading animation stops and says so
+  const stuck = () => root.classList.add('stuck');
+  addEventListener('error', e => !window.workingModel && (e.message || e.target.localName === 'script') && stuck(), true);
+  // only time in view counts, because a page behind another one does not load
+  let wait;
+  const watch = () => {
+    clearTimeout(wait);
+    if (!document.hidden) wait = setTimeout(stuck, 30000);
+  };
+  watch();
+  document.addEventListener('visibilitychange', watch);
+}
+</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
+<style>
+/* the loading animation: a little town on its foot. It is here and not in style.css, so it shows with the first paint. js/ui/opening.js takes it away.
+   A look dresses it with its --town colours. Only transform and opacity move, so the 3D may start beside it */
+#opening { position: absolute; left: 50%; top: 64%; translate: -50% -50%; width: 180px; text-align: center; pointer-events: none; transition: opacity var(--d-sheet); }
+#opening.gone { opacity: 0; }
+#opening .town { position: relative; height: 176px; }
+#opening i { position: absolute; display: block; transform-origin: 50% 100%; }
+#opening svg { display: block; width: 100%; height: 100%; stroke: none; stroke-linecap: butt; overflow: visible; }
+#opening .wall { fill: var(--town-wall); } #opening .roof { fill: var(--town-roof); } #opening .brick { fill: var(--town-brick); } #opening .gold { fill: var(--town-gold); }
+#opening .glass { fill: var(--town-glass); } #opening .leaf { fill: var(--town-leaf); } #opening .base { fill: var(--town-foot); } #opening .ground { fill: var(--town-ground); }
+#opening .shade { fill: var(--town-dark); opacity: .3; }
+#opening .win, #opening .pole, #opening .arm { fill: none; stroke: var(--town-dark); }
+#opening .pole, #opening .arm { stroke-width: 2; }
+#opening .hull { fill: var(--town-dark); } #opening .disc { fill: var(--town-roof); stroke: var(--town-dark); stroke-width: 1; }
+#opening .fly { left: 72px; top: 4px; width: 36px; height: 18px; }
+#opening p { display: inline-block; margin: var(--s2) -40px 0; padding: var(--s2) var(--s3); border-radius: var(--r-mark); background: var(--paper); box-shadow: var(--float); font: var(--t-small); font-weight: 600; text-wrap: balance; }
+#opening p span { display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--red); }
+#opening[data-step='1'] span:nth-of-type(-n+1), #opening[data-step='2'] span:nth-of-type(-n+2), #opening[data-step='3'] span { background: var(--red); }
+#opening .late, .stuck #opening:not(.failed) p:not(.late), #opening.failed span, .nogl #opening:not(.failed) { display: none; }
+.stuck #opening:not(.failed) .late { display: inline-block; }
+.open #opening { top: 27%; }
+@media (max-height: 480px) { #opening, .open #opening { top: 50%; scale: .85; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.stuck) #opening:not(.failed) .town i { animation: up 4s calc((var(--n) * 2 - 1) * var(--d-step)) infinite both; }
+  html:not(.stuck) #opening:not(.failed) .town .fly { animation: fly 4s infinite both; }
+}
+/* drawn by tools/opening.py */
+@keyframes up { 0%, 2.07% { opacity: 0; transform: scaleY(.03); } 2.08%, 4.16% { opacity: 1; transform: scaleY(.5); } 4.17%, 6.24% { transform: translateY(-3px); } 6.25%, 8.32% { transform: translateY(-4px) scaleY(1.12); } 8.33%, 10.41% { transform: scaleY(1.04); } 10.42%, 83.32% { transform: none; } 83.33%, 85.41% { transform: scaleY(.6); } 85.42%, 87.49% { opacity: 1; transform: scaleY(.2); } 87.5%, 100% { opacity: 0; transform: scaleY(.03); } }
+@keyframes fly { 0%, 2.07% { transform: translate(-66px, 5px) rotate(7deg); } 2.08%, 4.16% { transform: translate(-65px, 4px) rotate(7deg); } 4.17%, 6.24% { transform: translate(-64px, 3px) rotate(7deg); } 6.25%, 8.32% { transform: translate(-61px, 2px) rotate(6deg); } 8.33%, 10.41% { transform: translate(-57px, 1px) rotate(6deg); } 10.42%, 12.49% { transform: translate(-52px, 0px) rotate(6deg); } 12.5%, 14.57% { transform: translate(-47px, -1px) rotate(5deg); } 14.58%, 16.66% { transform: translate(-40px, -1px) rotate(4deg); } 16.67%, 18.74% { transform: translate(-33px, -2px) rotate(4deg); } 18.75%, 20.82% { transform: translate(-25px, -2px) rotate(3deg); } 20.83%, 22.91% { transform: translate(-17px, -3px) rotate(2deg); } 22.92%, 24.99% { transform: translate(-9px, -3px) rotate(1deg); } 25%, 27.07% { transform: translate(-0px, -3px) rotate(0deg); } 27.08%, 29.16% { transform: translate(9px, -3px) rotate(-1deg); } 29.17%, 31.24% { transform: translate(17px, -3px) rotate(-2deg); } 31.25%, 33.32% { transform: translate(25px, -2px) rotate(-3deg); } 33.33%, 35.41% { transform: translate(33px, -2px) rotate(-3deg); } 35.42%, 37.49% { transform: translate(40px, -1px) rotate(-4deg); } 37.5%, 39.57% { transform: translate(47px, -1px) rotate(-5deg); } 39.58%, 41.66% { transform: translate(52px, 0px) rotate(-6deg); } 41.67%, 43.74% { transform: translate(57px, 1px) rotate(-6deg); } 43.75%, 45.82% { transform: translate(61px, 2px) rotate(-6deg); } 45.83%, 47.91% { transform: translate(64px, 3px) rotate(-7deg); } 47.92%, 49.99% { transform: translate(65px, 4px) rotate(-7deg); } 50%, 52.07% { transform: translate(66px, 5px) rotate(-7deg); } 52.08%, 54.16% { transform: translate(65px, 6px) rotate(-7deg); } 54.17%, 56.24% { transform: translate(64px, 7px) rotate(-7deg); } 56.25%, 58.32% { transform: translate(61px, 8px) rotate(-6deg); } 58.33%, 60.41% { transform: translate(57px, 9px) rotate(-6deg); } 60.42%, 62.49% { transform: translate(52px, 10px) rotate(-6deg); } 62.5%, 64.57% { transform: translate(47px, 11px) rotate(-5deg); } 64.58%, 66.66% { transform: translate(40px, 11px) rotate(-4deg); } 66.67%, 68.74% { transform: translate(33px, 12px) rotate(-4deg); } 68.75%, 70.82% { transform: translate(25px, 12px) rotate(-3deg); } 70.83%, 72.91% { transform: translate(17px, 13px) rotate(-2deg); } 72.92%, 74.99% { transform: translate(9px, 13px) rotate(-1deg); } 75%, 77.07% { transform: translate(0px, 13px) rotate(-0deg); } 77.08%, 79.16% { transform: translate(-9px, 13px) rotate(1deg); } 79.17%, 81.24% { transform: translate(-17px, 13px) rotate(2deg); } 81.25%, 83.32% { transform: translate(-25px, 12px) rotate(3deg); } 83.33%, 85.41% { transform: translate(-33px, 12px) rotate(4deg); } 85.42%, 87.49% { transform: translate(-40px, 11px) rotate(4deg); } 87.5%, 89.57% { transform: translate(-47px, 11px) rotate(5deg); } 89.58%, 91.66% { transform: translate(-52px, 10px) rotate(6deg); } 91.67%, 93.74% { transform: translate(-57px, 9px) rotate(6deg); } 93.75%, 95.82% { transform: translate(-61px, 8px) rotate(6deg); } 95.83%, 97.91% { transform: translate(-64px, 7px) rotate(7deg); } 97.92%, 100% { transform: translate(-65px, 6px) rotate(7deg); } }
+/* until here */
+</style>
+</head>
+<body class="loading home kb">
+<div id="side">
+  <header id="head">
+    <div class="row">
+      <button id="up" type="button" data-tool="up"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg><span>world</span></button>
+      <h1>hi, i'm phi bui.</h1>
+      <span id="where"></span>
+      <a class="quiet" href="https://phbui.github.io/academic/">academic</a>
+    </div>
+    <p id="line">i build robots and tools for cities. tap a city.</p>
+    <noscript><style>#stage,#bar,#line,#up{display:none!important}</style><p>this page needs javascript for the model. everything is also on <a href="https://phbui.github.io/academic/">the academic page</a>.</p></noscript>
+  </header>
+  <nav id="bar" aria-label="main">
+    <button type="button" data-go="list">list</button>
+    <button type="button" class="main" data-go="tour">show me around</button>
+    <button type="button" data-go="more">more</button>
+  </nav>
+  <section id="panel" aria-live="off"></section>
+</div>
+<main id="stage" aria-label="a map of the world with a small landmark for every city. every work on it is also in the list.">
+  <div id="still"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="opening" role="status" data-step="1">
+    <!-- drawn by tools/opening.py -->
+    <div class="town" aria-hidden="true"><svg class="base" viewBox="0 0 180 176"><path class="base" d="M2 140a88 30 0 0 1 176 0v7a88 29 0 0 1-176 0z"/><path class="shade" d="M2 140a88 29 0 0 0 176 0v7a88 29 0 0 1-176 0z"/><ellipse class="ground" cx="90" cy="139" rx="82" ry="26"/></svg>
+      <i style="--n:0;left:62px;top:22px;width:42px;height:106px"><svg viewBox="0 0 42 106"><path class="wall" d="M0 106v-46h32v46z"/><path class="wall" d="M32 106v-46l9.6 -7.2v46z"/><path class="shade" d="M32 106v-46l9.6 -7.2v46z"/><path class="roof" d="M0 60l9.6 -7.2h32l-9.6 7.2z"/><path class="wall" d="M4 57v-30h23v30z"/><path class="wall" d="M27 57v-30l7.2 -5.4v30z"/><path class="shade" d="M27 57v-30l7.2 -5.4v30z"/><path class="roof" d="M4 27l7.2 -5.4h23l-7.2 5.4z"/><path class="wall" d="M8 25v-12h14v12z"/><path class="wall" d="M22 25v-12l4.8 -3.6v12z"/><path class="shade" d="M22 25v-12l4.8 -3.6v12z"/><path class="roof" d="M8 13l4.8 -3.6h14l-4.8 3.6z"/><path class="win" stroke-width="4" stroke-dasharray="3 3" d="M2.5 99h27"/><path class="win" stroke-width="4" stroke-dasharray="3 3" d="M2.5 91h27"/><path class="win" stroke-width="4" stroke-dasharray="3 3" d="M2.5 83h27"/><path class="win" stroke-width="4" stroke-dasharray="3 3" d="M2.5 75h27"/><path class="win" stroke-width="4" stroke-dasharray="3 3" d="M2.5 67h27"/><path class="win" stroke-width="4" stroke-dasharray="3 3" d="M8 50h17"/><path class="win" stroke-width="4" stroke-dasharray="3 3" d="M8 42h17"/><path class="win" stroke-width="4" stroke-dasharray="3 3" d="M8 34h17"/><path class="pole" d="M17 11V0"/></svg></i>
+      <i style="--n:1;left:112px;top:60px;width:38px;height:70px"><svg viewBox="0 0 38 70"><path class="glass" d="M0 70v-62h26v62z"/><path class="glass" d="M26 70v-62l10.2 -7.7v62z"/><path class="shade" d="M26 70v-62l10.2 -7.7v62z"/><path class="roof" d="M0 8l10.2 -7.7h26l-10.2 7.7z"/><path class="win" stroke-width="3" stroke-dasharray="8 3" d="M4 63h20"/><path class="win" stroke-width="3" stroke-dasharray="8 3" d="M4 55h20"/><path class="win" stroke-width="3" stroke-dasharray="8 3" d="M4 47h20"/><path class="win" stroke-width="3" stroke-dasharray="8 3" d="M4 39h20"/><path class="win" stroke-width="3" stroke-dasharray="8 3" d="M4 31h20"/><path class="win" stroke-width="3" stroke-dasharray="8 3" d="M4 23h20"/><path class="win" stroke-width="3" stroke-dasharray="8 3" d="M4 15h20"/></svg></i>
+      <i style="--n:2;left:24px;top:44px;width:34px;height:86px"><svg viewBox="0 0 34 86"><path class="wall" d="M9 86L15 28h4L25 86h-4L17 44 13 86z"/><path class="shade" d="M17 28h2L25 86h-4L17 44z"/><path class="gold" d="M3 24h28l-6 7H9z"/><path class="roof" d="M1 23q16-12 32 0-16 6-32 0z"/><path class="pole" d="M17 16V1"/></svg></i>
+      <i style="--n:4;left:150px;top:114px;width:24px;height:28px"><svg viewBox="0 0 24 28"><path class="gold" d="M0 28L12 0l5 28z"/><path class="gold" d="M12 0l12 24-7 4z"/><path class="shade" d="M12 0l12 24-7 4z"/></svg></i>
+      <i style="--n:3;left:20px;top:112px;width:32px;height:36px"><svg viewBox="0 0 32 36"><path class="brick" d="M0 36V16L10 4l10 12v20z"/><path class="brick" d="M20 36V16l10-6v20z"/><path class="shade" d="M20 36V16l10-6v20z"/><path class="roof" d="M9 3L20 0l12 11-12.5 6z"/><path class="win" stroke-width="7" stroke-dasharray="4 4" d="M4 21h12"/><path class="win" stroke-width="5" d="M10 36v-7"/></svg></i>
+      <i style="--n:6;left:120px;top:118px;width:32px;height:36px"><svg viewBox="0 0 32 36"><path class="wall" d="M0 36V16L10 4l10 12v20z"/><path class="wall" d="M20 36V16l10-6v20z"/><path class="shade" d="M20 36V16l10-6v20z"/><path class="brick" d="M9 3L20 0l12 11-12.5 6z"/><path class="win" stroke-width="7" stroke-dasharray="4 4" d="M4 21h12"/><path class="win" stroke-width="5" d="M10 36v-7"/></svg></i>
+      <i style="--n:7;left:152px;top:139px;width:10px;height:15px"><svg viewBox="0 0 10 15"><path class="pole" d="M5 15v-7"/><circle class="leaf" cx="5" cy="5" r="5"/></svg></i>
+      <i style="--n:7;left:48px;top:140px;width:12px;height:17px"><svg viewBox="0 0 12 17"><path class="pole" d="M6 17v-7"/><circle class="leaf" cx="6" cy="6" r="6"/></svg></i>
+      <i style="--n:5;left:58px;top:110px;width:56px;height:48px"><svg viewBox="0 0 56 48"><path class="brick" d="M0 48v-22h46v22z"/><path class="brick" d="M46 48v-22l9.6 -7.2v22z"/><path class="shade" d="M46 48v-22l9.6 -7.2v22z"/><path class="roof" d="M0 26l9.6 -7.2h46l-9.6 7.2z"/><path class="wall" d="M12 28v-6h20v6z"/><path class="wall" d="M32 28v-6l6 -4.5v6z"/><path class="shade" d="M32 28v-6l6 -4.5v6z"/><path class="roof" d="M12 22l6 -4.5h20l-6 4.5z"/><path class="gold" d="M12 21a11 12 0 0 1 24 0z"/><path class="pole" d="M24 9V2"/><path class="wall" d="M12 48V30l11-6 11 6v18z"/><path class="win" stroke-width="13" stroke-dasharray="3 3" d="M16 40h15"/></svg></i>
+      <i style="--n:7;left:112px;top:148px;width:10px;height:15px"><svg viewBox="0 0 10 15"><path class="pole" d="M5 15v-7"/><circle class="leaf" cx="5" cy="5" r="5"/></svg></i>
+      <i class="fly"><svg viewBox="0 0 36 18"><path class="arm" d="M8 6l10 5 10-5"/><path class="hull" d="M12 8h12l-2 7h-8z"/><ellipse class="disc" cx="8" cy="5" rx="7" ry="2.5"/><ellipse class="disc" cx="28" cy="5" rx="7" ry="2.5"/><circle class="gold" cx="18" cy="12" r="1.8"/></svg></i>
+    </div>
+<!-- until here -->
+    <p><b>unpacking the model.</b><span></span><span></span><span></span></p>
+    <p class="late">this is not loading well. everything is also on the academic page, at the top.</p>
+  </div>
+  <svg id="lamp" viewBox="0 0 220 170" aria-hidden="true"><path d="M-10 -10 L96 58" stroke-width="7"/><g transform="rotate(38 96 58)"><path d="M80 40h34l28 58H52z"/><rect x="86" y="28" width="22" height="16" rx="4"/><path class="bulb" d="M56 98h82l-6 9H62z"/></g></svg>
+  <div id="flags" aria-hidden="true"></div>
+  <div id="ghost" aria-hidden="true"></div>
+  <div id="going" role="status" hidden></div>
+  <button type="button" id="badge" data-own data-go="" aria-label="back to the world map"></button>
+  <div id="left" data-own>
+    <button type="button" data-tool="home" id="whole">whole map</button>
+    <button type="button" data-tool="look" id="look" title="change how it looks"></button>
+  </div>
+  <div id="tools" data-own role="group" aria-label="view">
+    <button type="button" data-tool="pause" aria-pressed="false" aria-label="pause motion"><svg viewBox="0 0 20 20"><path class="i-pause" d="M6 4v12M14 4v12"/><path class="i-play" d="M7 4l10 6-10 6z"/></svg></button>
+    <button type="button" data-tool="turn" aria-label="turn the table a quarter"><svg viewBox="0 0 20 20"><path d="M16 11a6 6 0 1 1-2-5.6M14.5 2v4h-4"/></svg></button>
+    <button type="button" data-tool="in" aria-label="zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+    <button type="button" data-tool="out" aria-label="zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+  </div>
+  <output id="stats" hidden></output>
+</main>
+<section id="talk" aria-label="scene"></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

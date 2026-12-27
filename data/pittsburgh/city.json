@@ -1,0 +1,19 @@
+{
+  "id": "pittsburgh",
+  "kind": "plinth",
+  "plate": "pittsburgh",
+  "country": "united states",
+  "lon": -79.99651,
+  "lat": 40.44578,
+  "w": 1500,
+  "h": 1500,
+  "places": [
+    {"id": "pittsburgh-dllcc", "plate": "the convention center", "precision": "building", "e": 750, "n": 750, "y": 36.0, "where": "shown at the convention center in pittsburgh."}
+  ],
+  "bridges": [
+    {"name": "roberto clemente bridge", "a": [217, 573], "b": [129, 866], "y": 12, "towers": 2},
+    {"name": "andy warhol bridge", "a": [286, 951], "b": [375, 640], "y": 12, "towers": 2},
+    {"name": "rachel carson bridge", "a": [419, 986], "b": [530, 704], "y": 12, "towers": 2}
+  ],
+  "credits": ["overture", "usgs", "osm"]
+}

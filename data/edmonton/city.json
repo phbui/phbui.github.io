@@ -1,0 +1,19 @@
+{
+  "id": "edmonton",
+  "kind": "city",
+  "plate": "edmonton",
+  "country": "canada",
+  "lon": -113.508,
+  "lat": 53.5345,
+  "w": 4500,
+  "h": 3600,
+  "places": [
+    {"id": "ualberta", "plate": "university of alberta", "precision": "campus", "e": 1127, "n": 984, "y": 0.0, "where": "shown at the university of alberta, in edmonton. somewhere on campus."}
+  ],
+  "bridges": [
+    {"name": "high level bridge", "a": [2126, 1570], "b": [1961, 1143], "y": 24, "towers": 0},
+    {"name": "james macdonald bridge", "a": [3733, 1933], "b": [3362, 1842], "y": 12, "towers": 0},
+    {"name": "groat bridge", "a": [156, 1997], "b": [284, 2260], "y": 12, "towers": 0}
+  ],
+  "credits": ["edmonton", "overture", "osm"]
+}

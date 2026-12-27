@@ -1,0 +1,190 @@
+/* Written by tools/looks.py from js/data/tokens.js and the looks. Do not edit by hand. */
+:root {
+  --plate-paper: #fbfaf7;
+  --plate-ink: #1c1b19;
+  --plate-act: #a93720;
+  --plate-hot: #ffe9c4;
+  --plate-bulb: #fff0dc;
+  --plate-on: #ffffff;
+  --tap: 48px;
+  --plate-h: 28px;
+  --dot-h: 12px;
+  --head-h: 56px;
+  --bar-h: 64px;
+  --badge: 88px;
+  --sheet-w: 560px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --r-mark: 4px;
+  --r-control: 8px;
+  --r-sheet: 16px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --edge-x: max(var(--s4), var(--safe-l), var(--safe-r));
+  --stop-peek: calc(112px + var(--safe-b));
+  --stop-mid: min(52svh, 440px);
+  --stop-full: calc(100svh - 72px);
+  --sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: Newsreader, Georgia, 'Times New Roman', serif;
+  --t-small: 400 .8125rem/1.25rem var(--sans);
+  --t-ui: 600 .9375rem/1.25rem var(--sans);
+  --t-body: 400 1.0625rem/1.5rem var(--sans);
+  --t-say: 400 1.25rem/1.75rem var(--sans);
+  --t-name: 500 1.25rem/1.375rem var(--serif);
+  --t-title: 500 clamp(1.625rem, 1.439rem + .762vw, 2.125rem)/1.15 var(--serif);
+  --measure: 34em;
+  --float: 0 1px 2px rgb(28 27 25/.18), 0 8px 24px rgb(28 27 25/.14);
+  --d-press: 80ms;
+  --d-step: 83.333ms;
+  --d-quick: 167ms;
+  --d-base: 250ms;
+  --d-sheet: 333ms;
+  --d-back: 250ms;
+  --d-flight: 1000ms;
+  --d-enter: 1600ms;
+  --d-leave: 1000ms;
+  --d-hint: 1500ms;
+  --e-in: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --e-out: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --e-move: cubic-bezier(0.2, 0, 0, 1);
+  --held-3: steps(3, end);
+}
+
+@media (min-width: 840px), (max-height: 480px) and (orientation: landscape) {
+:root {
+  --wide: 1;
+  --side: clamp(340px, 27vw, 400px);
+  --badge: 128px;
+}
+}
+@media (max-height: 480px) and (orientation: landscape) {
+:root {
+  --low: 1;
+  --side: 320px;
+  --badge: 72px;
+  --tap: 44px;
+  --head-h: 48px;
+  --t-title: 500 1.375rem/1.15 var(--serif);
+}
+}
+
+:root,
+[data-style='chalk'] {
+  --paper: #fff8ea;
+  --ink: #33274a;
+  --soft: #655776;
+  --edge: #8f7f9c;
+  --line: #e6d6c6;
+  --red: #b8391f;
+  --hot: #982b14;
+  --table: #b9a7b5;
+  --field: #fffdf7;
+  --wash: #f6e6d0;
+  --ghost: rgba(255,248,234,.55);
+  --lamp: #4f4a78;
+  --rim: #fff8ea;
+  --town-wall: #f4e3c4;
+  --town-roof: #fffaf0;
+  --town-brick: #cf6a50;
+  --town-gold: #e8a94a;
+  --town-glass: #8fb6c4;
+  --town-leaf: #8c9c64;
+  --town-ground: #e0b795;
+  --town-foot: #5b4652;
+  --town-dark: #4f4a78;
+  color-scheme: light;
+  --still-phone: url(img/still-chalk-phone.jpg);
+  --still-desktop: url(img/still-chalk-desktop.jpg);
+}
+
+[data-style='sodium'] {
+  --paper: #17153a;
+  --ink: #fbeed3;
+  --soft: #b9b3dc;
+  --edge: #7f7ab8;
+  --line: #34306a;
+  --red: #c92f4e;
+  --hot: #a8203e;
+  --table: #120f33;
+  --field: #211e4d;
+  --wash: #28245a;
+  --ghost: rgba(251,238,211,.4);
+  --lamp: #5a4d9c;
+  --rim: #120f33;
+  --town-wall: #d9627a;
+  --town-roof: #ffd9a0;
+  --town-brick: #f2a65a;
+  --town-gold: #ffe9ad;
+  --town-glass: #5a5fc0;
+  --town-leaf: #1b8a8f;
+  --town-ground: #3f3f92;
+  --town-foot: #7b3f86;
+  --town-dark: #1d1b4b;
+  color-scheme: dark;
+  --still-phone: url(img/still-sodium-phone.jpg);
+  --still-desktop: url(img/still-sodium-desktop.jpg);
+}
+
+[data-style='walnut'] {
+  --paper: #f0e5cc;
+  --ink: #1f2a33;
+  --soft: #5a5345;
+  --edge: #8b7a5c;
+  --line: #d8c8a4;
+  --red: #a5281c;
+  --hot: #861d13;
+  --table: #2e231d;
+  --field: #faf3e2;
+  --wash: #e4d5b3;
+  --ghost: rgba(240,229,204,.55);
+  --lamp: #8b7a5c;
+  --rim: #f0e5cc;
+  --town-wall: #e6d6b4;
+  --town-roof: #faf3e2;
+  --town-brick: #bf7a4e;
+  --town-gold: #cf9f4c;
+  --town-glass: #8da3a5;
+  --town-leaf: #97a079;
+  --town-ground: #dccaa4;
+  --town-foot: #4d392c;
+  --town-dark: #1f2a33;
+  color-scheme: light;
+  --still-phone: url(img/still-walnut-phone.jpg);
+  --still-desktop: url(img/still-walnut-desktop.jpg);
+}
+
+[data-style='white'] {
+  --paper: #fbfaf7;
+  --ink: #1c1b19;
+  --soft: #5f5c55;
+  --edge: #8a857a;
+  --line: #dcd8cf;
+  --red: #a93720;
+  --hot: #8c2c18;
+  --table: #d3c8b7;
+  --field: #ffffff;
+  --wash: #f1ece1;
+  --ghost: rgba(251,250,247,.55);
+  --lamp: #1c1b19;
+  --rim: transparent;
+  --town-wall: #fbf8f1;
+  --town-roof: #ffffff;
+  --town-brick: #c8452d;
+  --town-gold: #e0a62f;
+  --town-glass: #86b3b0;
+  --town-leaf: #7f9a5c;
+  --town-ground: #d6cbb8;
+  --town-foot: #5a504a;
+  --town-dark: #3a2320;
+  color-scheme: light;
+  --still-phone: url(img/still-white-phone.jpg);
+  --still-desktop: url(img/still-white-desktop.jpg);
+}
