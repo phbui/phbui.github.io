@@ -22,7 +22,6 @@ export class WalnutSurvey extends Style {
     field: '#faf3e2',
     wash: '#e4d5b3',
     ghost: 'rgba(240,229,204,.55)',
-    lamp: UMBER,
     rim: PAPER,
     scheme: 'light',
   };

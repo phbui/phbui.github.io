@@ -31,6 +31,10 @@ export class Toy extends System {
     }
     this.far(wide);
   }
+  // some toys only stand there
+  get moves() {
+    return this.step !== System.prototype.step;
+  }
   far() {}
   toggle(on) {
     this.on = on;

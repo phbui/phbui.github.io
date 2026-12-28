@@ -72,7 +72,7 @@ export const TYPE = {
 };
 export const TITLE_LOW = '1.375rem/1.15';
 
-// drawings a second. Everything that is drawn in held steps shares this one rate
+// drawings a second for everything that is drawn in held steps, see hold.js. Rising blocks count their time in drawings as well
 export const FPS = 12;
 const drawings = n => (n * 1000) / FPS;
 // milliseconds

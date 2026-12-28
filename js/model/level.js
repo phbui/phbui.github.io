@@ -52,8 +52,12 @@ export class Level {
   fall(u) {
     RISE.uUp.value = 1 - u;
   }
-  // its blocks are still coming up, and every drawing of that has to be shown
+  // its blocks are still coming up, and that takes every picture
   get rising() {
+    return false;
+  }
+  // a toy moves in the picture
+  get lively() {
     return false;
   }
   // only the ground is there

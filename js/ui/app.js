@@ -12,12 +12,13 @@ import { Sheet, heightOf } from './sheet.js';
 
 const body = document.body,
   LOOK = 'wm-look',
+  MOTION = 'wm-motion', // what the visitor chose, on or off. index.html reads it
   MAP = $('#stage').getAttribute('aria-label'), // what a screen reader calls the model on the world
   SLACK = 120; // pixels
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 export class App {
-  calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  calm = document.documentElement.dataset.motion !== 'on'; // index.html has read the choice of the visitor and the setting of the device
   plain = false; // the visitor asked for the list with no model
   quality = 'auto';
   view = null;
@@ -35,6 +36,7 @@ export class App {
     body.classList.toggle('calm', this.calm);
     this.#paint();
     document.addEventListener('click', e => this.#click(e));
+    addEventListener('motion', () => this.#chosen()); // the answer to the question of index.html
     document.addEventListener('keydown', e => this.#key(e));
     addEventListener('resize', () => {
       if (this.wide === isWide()) return;
@@ -357,9 +359,19 @@ export class App {
   }
   setCalm(on) {
     this.calm = on;
+    stored(MOTION, on ? 'off' : 'on');
+    document.documentElement.dataset.motion = on ? 'off' : 'on';
     body.classList.toggle('calm', on);
     if (this.view) this.view.reduced = on;
     this.pause(on);
+  }
+  // the answer may come while the first table is on its way in. That trip ends in the way it began
+  async #chosen() {
+    const calm = document.documentElement.dataset.motion !== 'on';
+    this.calm = calm;
+    while (this.view && !this.view.closed && (!this.view.shown || this.travel.busy)) await wait(60);
+    this.setCalm(calm);
+    if (!calm) this.hint.start();
   }
   setPlain(on) {
     this.plain = on;
@@ -427,7 +439,7 @@ export class App {
       this.#listen(v);
       if (this.city) $('#still').hidden = true;
       await this.travel.begin(this.level);
-      this.opening.step(3, 'switching on the lamp.');
+      this.opening.step(3, 'turning on the lights.');
       body.dataset.level = this.level;
       v.start();
     } catch (err) {

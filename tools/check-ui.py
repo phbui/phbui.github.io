@@ -22,7 +22,7 @@ PROBE = """() => {
     const r = e.getBoundingClientRect(), words = document.createRange(); words.selectNodeContents(e);
     const lines = new Set([...words.getClientRects()].filter(q => q.width > 1 && q.height > 8).map(q => Math.round((q.top + q.bottom) / 16)));
     if (r.height < 43.5 || (r.width < 43.5 && e.tagName !== 'A')) out.push(`small: ${name(e)} ${r.width.toFixed()}x${r.height.toFixed()}`);
-    if (e.matches('.btn, #bar button, #up, .quiet, #left button') && (lines.size > 1 || e.scrollWidth > e.clientWidth + 1)) out.push(`wrapped or cut: ${name(e)}`);
+    if (e.matches('.btn, #bar button, #up, #left button') && (lines.size > 1 || e.scrollWidth > e.clientWidth + 1)) out.push(`wrapped or cut: ${name(e)}`);
     if (r.left < -1 || r.right > innerWidth + 1) out.push(`off the screen: ${name(e)}`);
   }
   // the grabber lies over a title on purpose, and the rows of a panel scroll under its foot

@@ -19,7 +19,6 @@ export class SodiumPrint extends Style {
     field: '#211e4d',
     wash: '#28245a',
     ghost: 'rgba(251,238,211,.4)',
-    lamp: '#5a4d9c',
     rim: NIGHT,
     scheme: 'dark',
   };

@@ -130,46 +130,6 @@ body:not(.kb) :focus-visible {
 .live #gl {
   opacity: 1;
 }
-.fade #gl {
-  opacity: 0;
-}
-#lamp {
-  position: absolute;
-  left: 0;
-  top: calc(var(--head-h) + var(--safe-t) + var(--s6));
-  width: 84px;
-  height: auto;
-  stroke: none;
-  pointer-events: none;
-  transition:
-    transform var(--d-sheet) var(--e-move),
-    opacity var(--d-sheet);
-}
-#lamp path:not(.bulb),
-#lamp rect {
-  fill: var(--lamp);
-}
-#lamp > path {
-  fill: none;
-  stroke: var(--lamp);
-}
-#lamp .bulb {
-  fill: var(--plate-bulb);
-  opacity: 0.25;
-  transition: opacity var(--d-sheet);
-}
-.lit #lamp .bulb {
-  opacity: 1;
-}
-.in-city #lamp {
-  top: calc(var(--head-h) + var(--safe-t));
-}
-body:not(.in-city) #lamp,
-.away #lamp,
-.open #lamp {
-  transform: translate(-100%, -100%);
-  opacity: 0;
-}
 
 /* name plates */
 #flags {
@@ -611,12 +571,23 @@ h1 {
 }
 .quiet {
   margin-right: calc(var(--s2) * -1);
+  text-align: right;
+  text-wrap: balance; /* where it does not fit in one line it takes two */
+}
+.quiet span span {
+  white-space: nowrap; /* the arrow stays with its word */
+}
+.quiet svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
 }
 #up:focus-visible,
 .quiet:focus-visible {
   outline-offset: -4px;
 }
 #up {
+  flex: none;
   gap: var(--s1);
   margin-left: calc(var(--s2) * -1);
 }
@@ -626,14 +597,14 @@ body:not(.in-city) #where,
   display: none;
 }
 #where {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  max-width: 60%;
   padding-top: var(--s1);
   font: var(--t-name);
   text-wrap: balance;
 }
-/* away from the first view the phone header is one row */
-:is(.away, .open, .in-city) #line {
+/* in a city and over a panel the phone header is one row */
+:is(.open, .in-city) #line {
   display: none;
 }
 
@@ -1155,8 +1126,14 @@ h3.g {
   .in-city:not(.open) #line {
     display: block;
   }
-  .away:not(.in-city, .open) #line {
-    display: block;
+  /* the column is narrow, so the way to the other site is smaller here */
+  #head .row {
+    gap: var(--s1);
+  }
+  .quiet {
+    padding-left: 0;
+    font: var(--t-small);
+    font-weight: 600;
   }
   /* at home the list is the quieter thing under his name */
   .home .top h2 {
@@ -1193,11 +1170,6 @@ h3.g {
   }
   .in-city #line {
     padding-top: var(--s1);
-  }
-  #lamp,
-  .in-city #lamp {
-    top: 0;
-    width: 240px;
   }
   #stats {
     left: var(--s5);
@@ -1243,6 +1215,11 @@ h3.g {
   .foot {
     padding-block: var(--s1);
   }
+  /* the name of the city leaves room for two lines beside it */
+  #where {
+    padding-top: 0;
+    font: var(--t-ui);
+  }
   :is(.open, .in-city) #side #line,
   .home .top {
     display: none;
@@ -1255,10 +1232,6 @@ h3.g {
   }
   .scene #bar {
     visibility: hidden;
-  }
-  #lamp,
-  .in-city #lamp {
-    width: 84px;
   }
   /* the scene takes the column, so the picture stays free */
   #talk {

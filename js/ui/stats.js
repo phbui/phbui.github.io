@@ -21,6 +21,7 @@ export class Stats {
     const count = t => {
       this.frames++;
       this.gaps.push([t, t - last]);
+      this.#trace(t, t - last);
       last = t;
       if (!this.lost) requestAnimationFrame(count);
     };
@@ -37,6 +38,46 @@ export class Stats {
     });
     this.timer = setInterval(() => view.level && this.#show(this.#read()), 1000);
   }
+  // one line for every place and every way there, sent to the preview server, see tools/serve.py. Another server refuses it, and nothing happens
+  #trace(t, gap) {
+    const { view: v } = this,
+      way = v.travelling || v.anims.has('fly') ? 'to' : v.busy ? 'moving' : 'at',
+      key = `${way} ${location.hash || '#/'}`;
+    if (this.leg?.key !== key) {
+      this.#send();
+      this.leg = { key, from: Math.round(t), drawn: v.drawn, gaps: [], late: [] };
+      return;
+    }
+    const { leg } = this;
+    leg.gaps.push(gap);
+    // what a late picture had to do: how long the script took, and whether the shadows were drawn
+    if (gap > 40 && leg.late.length < 40) leg.late.push([Math.round(t - leg.from), Math.round(gap), +v.cpu.toFixed(1), +!!v.shadowDrawn]);
+    if (leg.gaps.length >= 600) this.leg = this.#send();
+  }
+  #send() {
+    const { leg, view: v } = this;
+    if (!leg?.gaps.length) return;
+    const g = leg.gaps.sort((a, b) => a - b),
+      s = g.reduce((a, b) => a + b, 0) / 1000,
+      at = q => Math.round(g[Math.floor((g.length - 1) * q)]);
+    const line = {
+      key: leg.key,
+      sec: +s.toFixed(1),
+      screen: Math.round(g.length / s),
+      fps: Math.round((v.drawn - leg.drawn) / s),
+      gap: [at(0.5), at(0.95), at(1)],
+      late: leg.late,
+      js: +v.cpu.toFixed(1),
+      step: v.ladder.i,
+      dots: v.r.getPixelRatio(),
+      tris: v.r.info.render.triangles,
+      gpu: this.gpu,
+      browser: this.browser,
+      calm: v.reduced,
+      size: [innerWidth, innerHeight],
+    };
+    fetch('trace', { method: 'POST', body: JSON.stringify(line), keepalive: true }).catch(() => {});
+  }
   #read() {
     const { view: v, app } = this,
       { info } = v.r,
@@ -51,6 +92,8 @@ export class Stats {
     const r = {
       level: v.level.id,
       drawn: Math.round((v.drawn - this.drawn) / s),
+      running: !!v.running,
+      calm: v.reduced,
       screen: Math.round(this.frames / s),
       worst: Math.round(Math.max(0, ...this.gaps.map(([, gap]) => gap))),
       calls: this.cost[0],
@@ -75,7 +118,7 @@ export class Stats {
   #show(r) {
     $('#stats').textContent = `map ${sec(r.first)}
 ready ${r.ready ? sec(r.ready) : 'not yet'}
-fps ${r.drawn}${r.drawn ? '' : ' (resting)'}, worst gap ${r.worst} ms
+fps ${r.drawn}${r.calm ? ' (motion is off)' : r.running ? '' : ' (resting)'} of ${r.screen}, worst gap ${r.worst} ms
 gpu ${this.gpu}
 ${this.browser}, screen ${innerWidth}x${innerHeight} at ${+devicePixelRatio.toFixed(2)}
 step ${r.step}, ${r.ratio} dots, changes ${r.changes}

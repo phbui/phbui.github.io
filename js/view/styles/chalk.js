@@ -21,7 +21,6 @@ export class ChalkNoon extends Style {
     field: '#fffdf7',
     wash: '#f6e6d0',
     ghost: 'rgba(255,248,234,.55)',
-    lamp: VIOLET,
     rim: PAPER,
     scheme: 'light',
   };

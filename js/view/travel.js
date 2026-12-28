@@ -240,10 +240,10 @@ export class Travel {
     if (v.reduced) {
       const level = await this.#wait(city.id, opened, mine);
       if (!level) return this.#drop(opened);
-      await v.fade(true);
-      v.show(level);
-      v.badge.seat(city);
-      v.fade(false);
+      v.swap(() => {
+        v.show(level);
+        v.badge.seat(city);
+      });
       return;
     }
     v.tween('lift', QUICK, u => this.world.point(city.id, u));
@@ -343,10 +343,10 @@ export class Travel {
         level.dispose(v.painter);
       };
     if (v.reduced) {
-      await v.fade(true);
-      show();
-      v.badge.drop();
-      v.fade(false);
+      v.swap(() => {
+        show();
+        v.badge.drop();
+      });
       return true;
     }
     level.shadow(false);

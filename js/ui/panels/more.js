@@ -15,9 +15,10 @@ export class MorePanel extends Panel {
   body() {
     const { view } = this.app,
       turn = view?.level?.turns ? '<button type="button" data-tool="turn">turn the table</button>' : '';
-    return `<div class="also">${turn}${this.rows(ROWS)}</div>${view ? this.toggle('pause', 'pause motion', view.paused) : ''}<p class="links">${this.academic()}</p>`;
+    return `<div class="also">${turn}${this.rows(ROWS)}</div>${!view ? '' : this.app.calm ? this.toggle('motion', 'motion', false) : this.toggle('pause', 'pause motion', view.paused)}<p class="links">${this.academic()}</p>`;
   }
   mounted() {
     this.onToggle('pause', on => this.app.pause(on));
+    this.onToggle('motion', on => this.app.setCalm(!on));
   }
 }

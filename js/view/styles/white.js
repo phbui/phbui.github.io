@@ -19,7 +19,6 @@ export class WhiteCard extends Style {
     field: CARD.white,
     wash: '#f1ece1',
     ghost: 'rgba(251,250,247,.55)',
-    lamp: CARD.ink,
     rim: 'transparent',
     scheme: 'light',
   };

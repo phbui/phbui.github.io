@@ -111,10 +111,10 @@ export class CityLevel extends Ground {
   get rising() {
     return this.until > 0 || !!this.districts?.moving;
   }
-  // one more drawing of whatever comes up
+  // whatever comes up goes on. n counts drawings, with every part of one, so blocks move in every picture
   #grow(n) {
     const c = RISE.uClock;
-    c.value += this.n === undefined ? 1 : clamp(n - this.n, 0, SKIP);
+    c.value += clamp(n - (this.n ?? n), 0, SKIP);
     this.n = n;
     if (this.fitAt) {
       const x = (c.value - this.fitAt) / POP;
@@ -361,6 +361,9 @@ export class CityLevel extends Ground {
       now = this.tall ? raised(this.tall, y) : 0; // before the first picture everything stands at its true height
     return now - raised(this.#stature(w), y);
   }
+  get lively() {
+    return !!this.train || this.homes.some(({ toy }) => toy.moves && !toy.away);
+  }
   get loading() {
     return this.rising || !!this.districts?.loading;
   }
@@ -387,7 +390,7 @@ export class CityLevel extends Ground {
   }
   update(dt, state) {
     this.calm = state.calm;
-    if (state.drawing) this.#grow(state.n);
+    this.#grow(state.clock);
     for (const s of this.systems) s.update(dt, state);
   }
 }

@@ -52,9 +52,11 @@ export class Dissolve {
       now.uGrown.value = 1 + grow * u;
     };
     show(0);
-    view.tween('dissolve', LAST, show, () => {
+    // a fade is not a move, so it stays with reduced motion, and there it waits for the new picture
+    const done = () => {
       mesh.visible = false;
       mesh.material.map.dispose();
-    });
+    };
+    view.anims.set('dissolve', { t: 0, dur: LAST, fn: show, done, holds: view.reduced });
   }
 }

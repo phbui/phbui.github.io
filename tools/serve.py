@@ -1,6 +1,6 @@
 """Shows the built page on the network, for a test on a phone. It answers several requests at once, sends the small copies the build made, and lets the browser keep every file with a number in its name.
 Run: python3 <mockup>/tools/serve.py --bind <address> --port 8766 [<folder>]     The folder is <mockup>-dist beside the source when none is named. Run tools/build.py first."""
-import argparse, functools, http.server, os, pathlib, re
+import argparse, functools, http.server, json, os, pathlib, re, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOREVER = re.compile(r"/data-[0-9a-f]{10}/|-[0-9a-f]{10}\.\w+$|/js/[A-Z0-9]{8}\.js$")
@@ -14,6 +14,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self): self.answer(True)
     def do_HEAD(self): self.answer(False)
+
+    def do_POST(self):  # one line of frame times from the readout of the page, see js/ui/stats.js. Only with --trace
+        size = int(self.headers.get("Content-Length") or 0); file = self.server.trace
+        if self.path.split("?")[0] != "/trace" or not file or not 0 < size <= 8192 or (file.exists() and file.stat().st_size > 5_000_000): self.close_connection = True; return self.send_error(404)
+        try: line = json.dumps({"at": time.strftime("%H:%M:%S"), **json.loads(self.rfile.read(size))})
+        except (ValueError, TypeError): return self.send_error(400)
+        with file.open("a") as f: f.write(line + "\n")
+        self.send_response(204); self.send_header("Content-Length", "0"); self.end_headers()
 
     def answer(self, body):
         file = pathlib.Path(self.translate_path(self.path))
@@ -35,9 +43,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(description=__doc__); a.add_argument("folder", nargs="?", default=str(ROOT.with_name(ROOT.name + "-dist"))); a.add_argument("--bind", default="127.0.0.1"); a.add_argument("--port", type=int, default=8766); o = a.parse_args()
+    a = argparse.ArgumentParser(description=__doc__); a.add_argument("folder", nargs="?", default=str(ROOT.with_name(ROOT.name + "-dist"))); a.add_argument("--bind", default="127.0.0.1"); a.add_argument("--port", type=int, default=8766); a.add_argument("--trace", type=pathlib.Path, help="a file for the frame times that ?debug sends"); o = a.parse_args()
     if not os.path.isfile(os.path.join(o.folder, "index.html")): a.error(f"{o.folder} has no page. Run tools/build.py first")
     with http.server.ThreadingHTTPServer((o.bind, o.port), functools.partial(Handler, directory=o.folder)) as server:
+        server.trace = o.trace
         print(f"http://{o.bind}:{o.port}/", flush=True)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

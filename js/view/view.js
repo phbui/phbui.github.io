@@ -29,6 +29,7 @@ const sec = ms => ms / 1000,
   HASTE = 8, // a tap on the way makes the rest of a trip so many times as fast
   LINGER = [0.45, 1.2], // the camera slows down to this share of its speed when the houses at the end of its flight are not up yet, for so many seconds at most
   FLYING = ['fly', 'oy', 'sc'],
+  HOLD = 1.5, // seconds. With reduced motion a picture waits so long for the houses of the next one
   CLOSER = 0.8, // the blocks get lower as the camera comes closer, see stature.js, so the shadows of a whole table are drawn again whenever the width of the picture has changed by this factor
   SHADE = 1.7, // the shadow map covers so many widths of the picture to each side
   TRIAL = 5, // milliseconds for a rehearsal in one picture
@@ -219,7 +220,7 @@ export class View extends EventTarget {
     this.#draw();
     this.dirty = true;
   }
-  // flies straight at a pose. to() is asked on every frame, because a model may still be lifting. also() is asked once per drawing
+  // flies straight at a pose. to() is asked on every frame, because a model may still be lifting, and so is also()
   dive(to, dur, curve = ease, also) {
     return new Promise(done => {
       const g = this.rig,
@@ -245,7 +246,7 @@ export class View extends EventTarget {
             sc: mix(a.sc, 0, e),
             tilt: mix(a.el, b.el, e),
           });
-          if (this.drawing || u === 1) also?.(e);
+          also?.(e);
         },
         done,
       );
@@ -293,11 +294,6 @@ export class View extends EventTarget {
     this.rig.h = this.baseH;
     this.settleHome();
     if (!leaves && this.still) this.#stand();
-  }
-  fade(on) {
-    this.stage.classList.toggle('fade', on);
-    this.dirty = true;
-    return new Promise(r => setTimeout(r, on ? TIME.quick : 0));
   }
 
   // ---- size, first view and light
@@ -598,9 +594,9 @@ export class View extends EventTarget {
   }
 
   // ---- movement
-  // with reduced motion a move of the camera is a cut, and the new picture fades in
+  // with reduced motion a move of the camera is a cut. The picture from before stays in front until the new one has all its houses, and fades. So one picture turns into the next, and nothing pops up
   cut() {
-    if (this.reduced && !this.travelling) this.canvas.animate([{ opacity: 0 }, { opacity: 1 }], TIME.quick);
+    if (this.reduced && !this.travelling && this.shown && !this.dead) this.swap(() => {});
   }
   tween(name, dur, fn, done) {
     if (this.reduced || dur <= 0) {
@@ -724,6 +720,7 @@ export class View extends EventTarget {
   }
   sceneView(p) {
     const v = p.scene;
+    this.cut();
     this.turnTo(this.baseH);
     this.inScene = true;
     this.plates.hide(true);
@@ -988,10 +985,12 @@ export class View extends EventTarget {
     this.clock += dt;
     if (this.hold.tick(this.clock)) this.drawing = true;
     // the camera, a finger and the drone's path get every picture. When they rest, only a new drawing gets one
-    const smooth = this.busy || this.dirty;
-    if (smooth) this.stirred = now();
+    const stirs = this.busy || this.dirty;
+    if (stirs) this.stirred = now();
+    // and so do blocks that come up, and a toy that moves close by. They do not keep a phone awake
     const live = !this.paused && !this.dozing,
-      drawn = this.drawing && (live || this.level.rising || this.effects.live || this.drone.posing || this.plates.late),
+      smooth = stirs || this.level.rising || (live && !this.wide && this.level.lively),
+      drawn = this.drawing && (live || this.effects.live || this.drone.posing || this.plates.late),
       shade = this.shadowDue !== undefined && now() >= this.shadowDue && this.mayShade;
     this.running = smooth;
     if (!smooth) this.was = this.speed = null;
@@ -1020,13 +1019,14 @@ export class View extends EventTarget {
       drawing: this.drawing,
       calm: this.reduced,
       n: this.hold.n,
+      clock: this.clock * FPS,
     });
     g.apply();
     level.near(g, flies);
     this.drone.step(dt);
     this.effects.step();
     this.#shade(flies);
-    this.plates.dim(flies && !level.steady);
+    this.plates.dim((flies && !level.steady) || (this.reduced && this.anims.has('dissolve')));
     this.plates.update();
     this.#draw();
     this.drawing = false;
@@ -1042,6 +1042,11 @@ export class View extends EventTarget {
     if (waits) this.waited += dt;
     this.pace = damp(this.pace, waits ? LINGER[0] : 1, 8, dt);
     for (const [k, a] of [...this.anims]) {
+      // a picture that waits for the next one, see cut()
+      if (a.holds && (a.held === undefined || (this.level.loading && a.held < HOLD))) {
+        a.held = (a.held ?? 0) + dt;
+        continue;
+      }
       a.t += dt * (this.travelling ? this.haste : FLYING.includes(k) ? this.pace : 1);
       const u = Math.min(1, a.t / a.dur);
       a.fn(u);
@@ -1122,10 +1127,12 @@ export class View extends EventTarget {
     const p = this.placeOf(id);
     if (!p?.system) return;
     this.stirred = now();
+    if (this.level.system(id)?.on !== on) this.cut();
     if (spark) this.effects.play('spark', p.pos, SPARK);
     this.#toy(id, s => s.toggle(on));
   }
   beat(id, beat, who) {
+    this.cut();
     this.#toy(id, s => {
       s.play(beat);
       s.speak(who);

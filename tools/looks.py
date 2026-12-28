@@ -33,7 +33,7 @@ def picture(browser, url, look, name, w, h, dpr):
     page.goto(f"{url}?look={look}"); page.wait_for_selector("body.lit", timeout=60000); page.wait_for_timeout(1500)
     # full sharpness, the lamp off and nothing in front of the table
     page.evaluate("() => { const v = workingModel.view; v.pause(true); v.anims.clear(); v.ladder.mode = 'still'; v.ladder.go(1); v.painter.lamp(0); v.hover(null); v.dirty = true; }")
-    page.add_style_tag(content="#side, #tools, #left, #flags, #lamp, #ghost { display: none !important }"); page.wait_for_timeout(2500)
+    page.add_style_tag(content="#side, #tools, #left, #flags, #ghost { display: none !important }"); page.wait_for_timeout(2500)
     page.locator("#stage").screenshot(path=str(ROOT/f"img/still-{look}-{name}.jpg"), type="jpeg", quality=60); page.context.close()
 
 

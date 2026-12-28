@@ -11,10 +11,13 @@
 // the look is known before the first picture, so the page never flashes another one
 {
   const u = new URLSearchParams(location.search);
-  let s;
-  try { s = localStorage.getItem('wm-look'); } catch {}
+  let s, m;
+  try { s = localStorage.getItem('wm-look'); m = localStorage.getItem('wm-motion'); } catch {}
   const root = document.documentElement;
   root.dataset.style = u.get('look') || u.get('style') || s || '';
+  // what the visitor chose here counts for more than the setting of the device. ask: nothing was chosen yet, or the address says ?ask
+  const less = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.dataset.motion = u.has('ask') ? 'ask' : m || (less ? 'ask' : 'on');
   // when the scripts break or never come, the loading animation stops and says so
   const stuck = () => root.classList.add('stuck');
   addEventListener('error', e => !window.workingModel && (e.message || e.target.localName === 'script') && stuck(), true);
@@ -32,6 +35,15 @@
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
 <style>
+/* the question about motion. It is here for the same reason as the loading animation */
+#ask { box-sizing: border-box; width: min(22rem, calc(100vw - 2 * var(--s4))); max-height: calc(100dvh - 2 * var(--s4)); margin: auto; padding: var(--s5); overflow: auto; border: 0; border-radius: var(--r-sheet); background: var(--paper); color: var(--ink); box-shadow: var(--float); }
+#ask::backdrop { background: rgb(40 28 50 / .45); }
+#ask h2 { margin: 0; font: var(--t-title); }
+#ask p { margin: var(--s2) 0 var(--s4); font: var(--t-body); }
+#ask .note { margin: var(--s3) 0 0; font: var(--t-small); color: var(--soft); }
+#ask button { display: block; width: 100%; min-height: var(--tap); border-radius: var(--r-control); font: var(--t-ui); }
+#ask [data-motion='on'] { background: var(--red); color: var(--paper); }
+@media (max-height: 480px) { #ask { width: min(34rem, calc(100vw - 2 * var(--s4))); padding: var(--s4); } #ask p { font: var(--t-small); margin-bottom: var(--s2); } #ask button { display: inline-block; width: calc(50% - var(--s1)); } }
 /* the loading animation: a little town on its foot. It is here and not in style.css, so it shows with the first paint. js/ui/opening.js takes it away.
    A look dresses it with its --town colours. Only transform and opacity move, so the 3D may start beside it */
 #opening { position: absolute; left: 50%; top: 64%; translate: -50% -50%; width: 180px; text-align: center; pointer-events: none; transition: opacity var(--d-sheet); }
@@ -53,9 +65,9 @@
 .stuck #opening:not(.failed) .late { display: inline-block; }
 .open #opening { top: 27%; }
 @media (max-height: 480px) { #opening, .open #opening { top: 50%; scale: .85; } }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.stuck) #opening:not(.failed) .town i { animation: up 4s calc((var(--n) * 2 - 1) * var(--d-step)) infinite both; }
-  html:not(.stuck) #opening:not(.failed) .town .fly { animation: fly 4s infinite both; }
+html[data-motion='on'] {
+  &:not(.stuck) #opening:not(.failed) .town i { animation: up 4s calc((var(--n) * 2 - 1) * var(--d-step)) infinite both; }
+  &:not(.stuck) #opening:not(.failed) .town .fly { animation: fly 4s infinite both; }
 }
 /* drawn by tools/opening.py */
 @keyframes up { 0%, 2.07% { opacity: 0; transform: scaleY(.03); } 2.08%, 4.16% { opacity: 1; transform: scaleY(.5); } 4.17%, 6.24% { transform: translateY(-3px); } 6.25%, 8.32% { transform: translateY(-4px) scaleY(1.12); } 8.33%, 10.41% { transform: scaleY(1.04); } 10.42%, 83.32% { transform: none; } 83.33%, 85.41% { transform: scaleY(.6); } 85.42%, 87.49% { opacity: 1; transform: scaleY(.2); } 87.5%, 100% { opacity: 0; transform: scaleY(.03); } }
@@ -64,13 +76,35 @@
 </style>
 </head>
 <body class="loading home kb">
+<dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-about">
+  <h2 id="ask-title">turn motion on?</h2>
+  <p id="ask-about">this map is made to move. you fly between cities, and the little models run. your device asks for less motion, so you choose.</p>
+  <button type="button" data-motion="on" autofocus>turn motion on</button>
+  <button type="button" data-motion="off">keep it still</button>
+  <p class="note">everything works without motion, but you miss a big part of it. you can change this later in settings.</p>
+</dialog>
+<script>
+// the question comes with the first paint, and the page loads on behind it
+{
+  const root = document.documentElement, ask = document.getElementById('ask');
+  const choose = m => {
+    root.dataset.motion = m;
+    try { localStorage.setItem('wm-motion', m); } catch {}
+    ask.close();
+    dispatchEvent(new Event('motion'));
+  };
+  ask.addEventListener('click', e => e.target.dataset.motion && choose(e.target.dataset.motion));
+  ask.addEventListener('cancel', e => { e.preventDefault(); choose('off'); });
+  if (root.dataset.motion === 'ask') ask.showModal();
+}
+</script>
 <div id="side">
   <header id="head">
     <div class="row">
-      <button id="up" type="button" data-tool="up"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg><span>world</span></button>
+      <button id="up" type="button" data-tool="up"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4l-6 6 6 6M3 10h14"/></svg><span>world</span></button>
       <h1>hi, i'm phi bui.</h1>
       <span id="where"></span>
-      <a class="quiet" href="https://phbui.github.io/academic/">academic</a>
+      <a class="quiet" href="https://phbui.github.io/academic/"><span>go to academic <span>site <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4l6 6-6 6M17 10H3"/></svg></span></span></a>
     </div>
     <p id="line">i build robots and tools for cities. tap a city.</p>
     <noscript><style>#stage,#bar,#line,#up{display:none!important}</style><p>this page needs javascript for the model. everything is also on <a href="https://phbui.github.io/academic/">the academic page</a>.</p></noscript>
@@ -104,7 +138,6 @@
     <p><b>unpacking the model.</b><span></span><span></span><span></span></p>
     <p class="late">this is not loading well. everything is also on the academic page, at the top.</p>
   </div>
-  <svg id="lamp" viewBox="0 0 220 170" aria-hidden="true"><path d="M-10 -10 L96 58" stroke-width="7"/><g transform="rotate(38 96 58)"><path d="M80 40h34l28 58H52z"/><rect x="86" y="28" width="22" height="16" rx="4"/><path class="bulb" d="M56 98h82l-6 9H62z"/></g></svg>
   <div id="flags" aria-hidden="true"></div>
   <div id="ghost" aria-hidden="true"></div>
   <div id="going" role="status" hidden></div>
