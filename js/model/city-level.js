@@ -357,8 +357,9 @@ export class CityLevel extends Ground {
   }
   sinks(p, w) {
     if (!p.raise) return 0;
-    const y = p.foot ?? p.y;
-    return raised(this.tall, y) - raised(this.#stature(w), y);
+    const y = p.foot ?? p.y,
+      now = this.tall ? raised(this.tall, y) : 0; // before the first picture everything stands at its true height
+    return now - raised(this.#stature(w), y);
   }
   get loading() {
     return this.rising || !!this.districts?.loading;
