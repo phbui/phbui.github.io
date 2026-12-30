@@ -55,7 +55,7 @@ The block files of Singapore, Pittsburgh and the laboratory plinth are made from
 
 ## For a lawyer to read
 
-1. New York. The city's Administrative Code section 23-502(d) says public data sets are available without a registration or licence requirement, and lets the city ask a third party that republishes data to name the source and version and to describe changes. Section 23-504 gives no warranty. The portal also points to the NYC.gov Terms of Use, which nobody here has read in full.
+1. New York. The city's Administrative Code section 23-502(d) says public data sets are available without a registration or licence requirement, and lets the city ask a third party that republishes data to name the source and version and to describe changes. Section 23-504 gives no warranty. The city's open data FAQ says there are no restrictions on the use of open data. The NYC.gov Terms of Use cover the website and do not name open data.
 
 2. Open Database License. A database made from this data must be shared under the same licence. The water files, the bridge ends and the outlines of three cities fall under it.
 

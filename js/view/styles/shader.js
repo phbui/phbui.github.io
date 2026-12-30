@@ -17,7 +17,11 @@ attribute vec4 aEdge; varying vec4 vEdge;
 export const VERTEX_BODY = `
 #if KIND == 0
 ${RISE_BODY}${FACE_VERTEX}#endif
-float grown = length(modelMatrix[0].xyz); vO = position * grown; vec4 paintAt = vec4(transformed, 1.);
+float grown = length(modelMatrix[0].xyz); vO = position * grown;
+#if KIND == 1 || KIND == 3
+vO += modelMatrix[3].xyz; // the paint goes on from one copy of the ground to the next
+#endif
+vec4 paintAt = vec4(transformed, 1.);
 #if KIND == 0
 vBlock = aBlock; vSide = vec3(0.);
 #else

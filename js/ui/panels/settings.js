@@ -13,7 +13,6 @@ export class SettingsPanel extends Panel {
     const { calm, plain, quality, view } = this.app;
     return `${this.toggle('motion', 'motion', !calm)}${view ? this.toggle('plain', 'plain list, no model', plain) : ''}
       <div class="by" role="group" aria-label="picture quality">picture quality${this.choice('quality', QUALITY, quality)}</div>
-      ${view ? this.looks() : ''}
       <p class="meta">auto starts light and gets sharper if your phone keeps up.</p>`;
   }
   mounted() {
@@ -21,6 +20,5 @@ export class SettingsPanel extends Panel {
     this.onToggle('motion', on => app.setCalm(!on));
     this.onToggle('plain', on => app.setPlain(on));
     this.onChoice('quality', q => app.setQuality(q));
-    this.onLooks();
   }
 }

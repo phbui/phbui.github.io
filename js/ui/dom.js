@@ -16,4 +16,3 @@ const root = getComputedStyle(document.documentElement);
 export const isWide = () => root.getPropertyValue('--wide').trim() === '1';
 // and in --low that the picture is too low for the buttons to stand beside the table
 export const isLow = () => root.getPropertyValue('--low').trim() === '1';
-export const pageColour = name => root.getPropertyValue(`--${name}`).trim();

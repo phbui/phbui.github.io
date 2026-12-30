@@ -1,4 +1,4 @@
-// The base of every look. One subclass is one look: its page colours, its inks, its light, its brush and its paint.
+// What a look is made of. One subclass is one look: its page colours, its inks, its light, its brush and its paint.
 // All paint happens inside the material, so no look needs a full-screen pass.
 import * as T from 'three';
 import { CARD, PLATE, SHADOW } from '../../data/tokens.js';
@@ -11,10 +11,7 @@ import { FRAGMENT_FILL, FRAGMENT_HEAD, FRAGMENT_PAINT, KINDS, VERTEX_BODY, VERTE
 const DOT = 0.8;
 
 export class Style {
-  // id is the name in the address, label the name on the button, and about a line for the about card
-  static id = '';
-  static label = '';
-  static about = '';
+  static id = ''; // names its loading pictures and its programs
   // the colours of the page round the model
   static page = {};
   // the little town of the loading animation. A look without one shows it in plain card
@@ -29,12 +26,8 @@ export class Style {
     foot: CARD.chassis,
     dark: CARD.window,
   };
-  // the paints the shader may use, and the three that show the look on its button
+  // the paints the shader may use
   static inks = {};
-  static chips = [];
-  static get swatch() {
-    return this.chips.map(c => this.inks[c] ?? c);
-  }
   brush = null;
   paint = '';
   // the lamp: right, forward and up, seen from the camera. Then the strength of the lamp and of the fill light, off and on
@@ -60,7 +53,7 @@ export class Style {
   get reads() {
     return 2;
   }
-  // called once when the look is chosen
+  // called once, when the view starts
   begin() {
     this.texture = new BrushTexture(this.brush);
     const v = x => ({ value: x });

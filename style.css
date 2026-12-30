@@ -115,13 +115,32 @@ body:not(.kb) :focus-visible {
   height: 100%;
   display: block;
 }
+/* the loading picture lies exactly where the first picture of the model will be, and at the same scale. It goes on past both sides of the stage, and on the left under the column.
+   It was taken on a stage of --still-w by --still-h pixels, with --still-left and --still-right more at the sides. --still-least is its scale in a low window, and from --still-most pixels on the width decides. In a low window it lies a little higher, over the row of buttons */
 #still {
-  background: var(--table) var(--still-desktop) center/cover;
+  background: var(--table);
+  container-type: size;
 }
-@media (max-aspect-ratio: 1/1) {
-  #still {
-    background-image: var(--still-phone);
-  }
+#still::before {
+  --s: max(
+    var(--still-least),
+    100cqh / var(--still-h),
+    100cqw / var(--still-most),
+    (50cqw + var(--column)) / (var(--still-w) / 2 + var(--still-left)),
+    50cqw / (var(--still-w) / 2 + var(--still-right))
+  );
+  content: '';
+  position: absolute;
+  left: calc(50cqw - (var(--still-w) / 2 + var(--still-left)) * var(--s));
+  top: calc(50cqh - var(--still-h) / 2 * var(--s) - var(--still-up));
+  width: calc((var(--still-left) + var(--still-w) + var(--still-right)) * var(--s));
+  height: calc(var(--still-h) * var(--s));
+  background: var(--still) center/100% 100%;
+}
+/* the picture and the model reach under the column until it is in */
+#stage:has(> #still:not([hidden])),
+.entering #stage {
+  overflow: visible;
 }
 #gl {
   opacity: 0;
@@ -477,18 +496,6 @@ body:not(.kb) :focus-visible {
   border-radius: var(--r-control);
   box-shadow: var(--float);
 }
-#look {
-  display: inline-flex;
-  align-items: center;
-}
-#look::before {
-  content: '';
-  width: var(--s3);
-  height: var(--s3);
-  border-radius: 50%;
-  margin-right: var(--s2);
-  background: linear-gradient(90deg, var(--red) 50%, var(--edge) 50%);
-}
 #tools {
   right: var(--edge-x);
   flex-direction: column;
@@ -511,7 +518,7 @@ body:not(.kb) :focus-visible {
 #tools [aria-pressed='false'] .i-play {
   display: none;
 }
-[data-level='world'] #tools [data-tool='turn'],
+body:not(.in-city) #tools [data-tool='turn'],
 body:not(.away) #whole {
   display: none;
 }
@@ -578,9 +585,9 @@ h1 {
   white-space: nowrap; /* the arrow stays with its word */
 }
 .quiet svg {
-  width: 16px;
-  height: 16px;
-  vertical-align: -3px;
+  width: var(--s4);
+  height: var(--s4);
+  vertical-align: text-bottom;
 }
 #up:focus-visible,
 .quiet:focus-visible {
@@ -608,6 +615,21 @@ body:not(.in-city) #where,
   display: none;
 }
 
+/* while the page loads the map has the whole screen, with the little town in the middle. Then the header and the bar slide in, or the column on a wide screen */
+#head,
+#bar,
+#side {
+  transition: transform calc(var(--d-sheet) * 1.5) var(--e-out);
+}
+html:not(.stuck) .loading :is(#head, #bar, #panel, #talk, #left, #tools, #badge) {
+  visibility: hidden;
+}
+html:not(.stuck) .loading #head {
+  transform: translateY(-100%);
+}
+html:not(.stuck) .loading :is(#bar, #panel, #talk) {
+  transform: translateY(100%);
+}
 /* the bar: one filled button, and words on both sides */
 #bar {
   position: absolute;
@@ -870,34 +892,6 @@ small {
   background: var(--paper);
   transform: translateX(var(--s5));
 }
-.looks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s2);
-  margin: var(--s2) 0 var(--s4);
-}
-.looks button {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  padding: 0 var(--s3);
-  box-shadow: inset 0 0 0 1px var(--edge);
-  text-align: left;
-}
-.looks button[aria-pressed='true'] {
-  background: var(--wash);
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-.looks i {
-  display: flex;
-  flex: none;
-  border-radius: var(--r-mark);
-  overflow: hidden;
-}
-.looks b {
-  width: var(--s2);
-  height: var(--s5);
-}
 
 /* the list */
 .find {
@@ -1087,8 +1081,14 @@ h3.g {
     background: var(--paper);
     border-right: 1px solid var(--line);
   }
+  html:not(.stuck) .loading #side {
+    transform: translateX(-100%);
+  }
+  html:not(.stuck) .loading :is(#head, #bar, #panel) {
+    transform: none;
+  }
   #stage {
-    left: calc(var(--side) + var(--safe-l));
+    left: var(--column);
   }
   #head,
   #bar,
@@ -1161,10 +1161,6 @@ h3.g {
   #left {
     left: var(--s5);
   }
-  /* the looks stand in the column here */
-  [data-level='world'] #look {
-    display: none;
-  }
   #tools {
     right: calc(var(--s5) + var(--safe-r));
   }
@@ -1225,7 +1221,6 @@ h3.g {
     display: none;
   }
   /* a phone on its side has the same few buttons as an upright one */
-  .in-city #look,
   #tools :is([data-tool='turn'], [data-tool='pause']),
   .open:not(.scene, .nogl) :is(#left, #tools) {
     display: none;
@@ -1257,10 +1252,9 @@ h3.g {
     margin-top: auto; /* the words stand right above the buttons */
   }
 }
-/* under a card a phone keeps only the table, and in a city the look is under "more". So are turn and pause, everywhere */
+/* on a phone turn and pause are under "more" */
 @media (max-width: 839px) and (orientation: portrait) {
-  #tools :is([data-tool='turn'], [data-tool='pause']),
-  :is(.away, .in-city) #look {
+  #tools :is([data-tool='turn'], [data-tool='pause']) {
     display: none;
   }
 }

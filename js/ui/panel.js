@@ -1,15 +1,9 @@
 // The base of every panel. One panel is open at a time, and they never stack. A subclass gives the title, the body and the foot.
 // Opening, closing and focus work the same way for all of them.
 import { ACADEMIC } from '../data/site.js';
-import { STYLES } from '../view/styles/index.js';
 
 const CROSS = label =>
   `<button class="x" type="button" data-close aria-label="${label}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>`;
-
-const LOOKS = STYLES.map(S => [
-  S.id,
-  `<i aria-hidden="true">${S.swatch.map(c => `<b style="background:${c}"></b>`).join('')}</i><span>${S.label}</span>`,
-]);
 
 const GRAB = '<button class="grab" type="button" aria-label="change the height of this sheet" aria-expanded="false"></button>';
 
@@ -96,13 +90,6 @@ export class Panel {
   }
   mark(data, value) {
     for (const b of this.all(`[data-${data}]`)) b.setAttribute('aria-pressed', b.dataset[data] === value);
-  }
-  // the chooser of looks. onLooks() makes it work
-  looks() {
-    return `<h3 class="g">how it looks</h3><div class="looks" role="group" aria-label="how it looks">${this.choice('look', LOOKS, this.app.style)}</div>`;
-  }
-  onLooks() {
-    this.onChoice('look', id => this.app.setStyle(id));
   }
   toggle(name, text, on) {
     return `<button type="button" class="switch" role="switch" data-set="${name}" aria-checked="${on}"><span>${text}</span><i></i></button>`;

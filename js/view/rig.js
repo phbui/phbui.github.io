@@ -16,6 +16,8 @@ export class CameraRig {
     this.tilt = null;
     this.closeW = 320;
     this.closeEl = 35;
+    this.left = 0;
+    this.under = true; // the part under the column is in view
     this.ray = new T.Raycaster();
     this.v = new T.Vector2();
     this.f = new T.Vector3();
@@ -29,9 +31,15 @@ export class CameraRig {
       t = (Math.log(w) - a) / (Math.log(this.homeW) - a);
     return t >= 0 ? mix(this.closeEl, this.homeEl, clamp(t, 0, 1)) : this.closeEl - 7 * clamp(-t * 2, 0, 1);
   }
-  size(w, h) {
+  // left: the canvas goes on for so many pixels to the left of the picture, under the column. Every point is still counted from the picture
+  size(w, h, left = 0) {
     this.pw = w;
     this.ph = h;
+    this.left = left;
+  }
+  // how wide the canvas is
+  get cw() {
+    return this.pw + this.left;
   }
   apply() {
     const { cam, pw, ph } = this,
@@ -48,7 +56,7 @@ export class CameraRig {
     cam.near = Math.max(4, d * 0.18);
     cam.far = d * 1.6 + 26000;
     cam.lookAt(this.x, this.ty, this.z);
-    cam.setViewOffset(pw, ph, 0, this.oy, pw, ph);
+    cam.setViewOffset(pw, ph, -this.left, this.oy, this.cw, ph);
     cam.updateMatrixWorld();
   }
   // does something as if the camera stood elsewhere, and puts it back
@@ -79,29 +87,37 @@ export class CameraRig {
     if (far < r) return far < -r;
     const { x, y } = this.project(p),
       s = (r * pw * this.d) / this.w / far;
-    return x < -s || x > pw + s || y < -s || y > ph + s;
+    return x < -s - (this.under ? this.left : 0) || x > pw + s || y < -s || y > ph + s;
   }
   // the point behind a pixel that is as far away as the middle of the picture
   at(px, py, out) {
     const { cam } = this;
     out
-      .set((px / this.pw) * 2 - 1, 1 - (py / this.ph) * 2, 0.5)
+      .set(((px + this.left) / this.cw) * 2 - 1, 1 - (py / this.ph) * 2, 0.5)
       .unproject(cam)
       .sub(cam.position);
     return out.multiplyScalar(this.d / out.dot(cam.getWorldDirection(this.eye))).add(cam.position);
   }
   ground(px, py, y = 0) {
-    this.v.set((px / this.pw) * 2 - 1, 1 - (py / this.ph) * 2);
+    this.v.set(((px + this.left) / this.cw) * 2 - 1, 1 - (py / this.ph) * 2);
     this.ray.setFromCamera(this.v, this.cam);
     const { origin: o, direction: d } = this.ray.ray;
     if (d.y > -0.02) return null;
     const t = (y - o.y) / d.y;
     return { x: o.x + d.x * t, z: o.z + d.z * t };
   }
+  // the box around the ground in the picture, or null when the picture reaches the horizon
+  get floor() {
+    const from = this.under ? -this.left : 0,
+      at = [from, this.pw].flatMap(x => [0, this.ph].map(y => this.ground(x, y)));
+    if (at.includes(null)) return null;
+    const [x, z] = ['x', 'z'].map(k => at.map(p => p[k]));
+    return { x: [Math.min(...x), Math.max(...x)], z: [Math.min(...z), Math.max(...z)] };
+  }
   project(p, out = {}) {
     this.q ??= new T.Vector3();
     this.q.copy(p).project(this.cam);
-    out.x = ((this.q.x + 1) / 2) * this.pw;
+    out.x = ((this.q.x + 1) / 2) * this.cw - this.left;
     out.y = ((1 - this.q.y) / 2) * this.ph;
     out.behind = this.q.z > 1;
     return out;

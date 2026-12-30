@@ -11,14 +11,15 @@ import { Level } from './level.js';
 
 const DEGREE = 10,
   HALF = 180 * DEGREE,
-  APRON = 60, // degrees that repeat past each side, so the map has no edge in a slanted view
-  OVER = 25 * DEGREE, // how far of that a drag may show, on each side
   // from north to south: how far a drag reaches, and the most that a first view shows
   WHOLE = [83.5, -80],
   LIVED = [78, -58],
   START = { lon: -88.5, lat: 37 }, // the middle of the first view: north america
   ACROSS = 2, // and the most map units a pixel of it shows, so its figures have room
+  MOST = 0.8, // the widest view shows this share of the way round, so nothing on it is seen twice
   POLE = -84, // the south end of the land, below every view
+  STRIPS = 4, // the land is cut in so many, and only those in view are drawn
+  SPARE = 40, // units around the picture in which land is drawn
   OFF = 0.15, // the closest view in units for a pixel. Worcester and boston both have room there
   CLOSER = 0.45, // the share of the first view that a visit to the shelf shows
   ROOMY = 480, // pixels of free height from which a plate has room for the count under the name
@@ -30,6 +31,10 @@ const DEGREE = 10,
   RELIEF = 0.3; // how high the land lies, in pixels for a unit of LAND
 const spot = ({ lon, lat }) => [lon * DEGREE, (-DEGREE / RAD) * Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2))];
 const south = lat => spot({ lon: 0, lat })[1];
+// how far it is around the map
+const ROUND = HALF * 2;
+// the copy of a longitude that is nearest to another one
+const nearest = (x, to) => x + Math.round((to - x) / ROUND) * ROUND;
 
 // clips a ring at a line. axis: 0 for a longitude, 1 for a latitude
 function clip(ring, axis, lim, keep) {
@@ -94,52 +99,63 @@ export class WorldLevel extends Level {
     for (const f of this.figures) f.ease(+(f.id === id), u);
   }
 
-  // draws the land
+  // draws the land once and lays it out three times, side by side, so the map goes on to the east and the west
   *#land(rings) {
-    const k = new Kit(),
-      end = HALF + APRON * DEGREE;
+    const kits = Array.from({ length: STRIPS }, () => new Kit()),
+      wide = ROUND / STRIPS;
     for (const ring of rings) {
       yield;
       const flat = clip(ring, 1, POLE, v => v > POLE).map(([lon, lat]) => spot({ lon, lat }));
-      for (const turn of [-1, 0, 1]) {
-        const r = clip(
-          clip(
-            flat.map(([x, z]) => [x + turn * HALF * 2, z]),
+      kits.forEach((k, i) => {
+        const from = i * wide - HALF,
+          to = from + wide,
+          r = clip(
+            clip(flat, 0, from, v => v > from),
             0,
-            -end,
-            v => v > -end,
-          ),
-          0,
-          end,
-          v => v < end,
-        ).map(p => new T.Vector2(...p));
-        if (r.length < 3) continue;
+            to,
+            v => v < to,
+          ).map(p => new T.Vector2(...p));
+        if (r.length < 3) return;
         if (T.ShapeUtils.area(r) > 0) r.reverse();
-        k.sheet([r], 0, LAND, C.ground);
-      }
+        // where two strips meet there is no coast
+        k.sheet([r], 0, LAND, C.ground, false, (a, b) => a.x !== b.x || (a.x !== from && a.x !== to));
+      });
     }
     yield;
-    this.root.add((this.land = k.mesh(true, 'base')));
-    this.land.castShadow = false;
+    this.ground = new T.Group();
+    this.copies = [];
+    for (const k of kits) {
+      const m = k.mesh(true, 'base');
+      m.castShadow = false;
+      m.geometry.computeBoundingBox();
+      const { min, max } = m.geometry.boundingBox;
+      for (const turn of [-1, 0, 1]) {
+        const copy = m.clone();
+        copy.position.x = turn * ROUND;
+        this.ground.add(copy);
+        this.copies.push({ copy, min, max });
+      }
+    }
     const sea = new T.Mesh(new T.PlaneGeometry(26000, 26000).rotateX(-Math.PI / 2), MAT.water);
     sea.receiveShadow = true;
     sea.userData.kind = 'water';
-    this.root.add(sea);
+    this.ground.add(sea);
+    this.root.add(this.ground);
   }
 
   // ---- the first view, and how the map moves under it
   get box() {
     const [x, z] = spot(START);
-    return { band: LIVED.map(south), wide: this.W, across: ACROSS, el: 63, x, z };
+    return { band: LIVED.map(south), wide: this.W * MOST, across: ACROSS, el: 63, x, z };
   }
-  // the map stops at its edges. It does not go round, because every city stands on it once, and an arrow to it must always point the same way
+  // the map goes round to the east and the west, and stops in the north and the south, like the world it shows
   range(rig, { t, b }) {
     rig.apply();
     const [top, bottom] = WHOLE.map(south),
       edge = y => rig.ground(rig.pw / 2, y).z - rig.z,
       from = top - edge(t),
       to = bottom - edge(rig.ph - b);
-    return { x: 0, z: (from + to) / 2, hx: Math.max(0, HALF + OVER - rig.w / 2), hz: Math.max(0, (to - from) / 2) };
+    return { x: 0, z: (from + to) / 2, hx: Infinity, hz: Math.max(0, (to - from) / 2) };
   }
   settled(rig, home, free) {
     this.brief = free < ROOMY;
@@ -147,11 +163,43 @@ export class WorldLevel extends Level {
     this.px = clamp(Math.sqrt(rig.pw * rig.ph) * WIDE[1], WIDE[0], WIDE[2]);
     for (const p of this.pieces) p.span = home.w * CLOSER;
     this.w = 0;
+    this.#follow(home);
     this.lay(rig, home.w);
   }
   // held: a flight into a city or out of one. The map stands still, and the camera does the rest
   near(rig) {
-    if (!this.held) this.lay(rig, rig.w);
+    if (this.held || !this.first) return this.#sift(rig);
+    if (this.#follow(rig)) this.w = 0;
+    this.#sift(rig);
+    this.lay(rig, rig.w);
+  }
+  // the land, every city and the first view are there once, and stand where they are nearest to the camera. That happens out of sight. Gives true when a city has changed its place
+  #follow({ x }) {
+    const { ground, first } = this;
+    ground.position.x = nearest(0, x);
+    first.x = nearest(first.x, x);
+    let moved = false;
+    for (const { at } of this.figures) {
+      const to = nearest(at[0], x);
+      if (to === at[0]) continue;
+      at[0] = to;
+      moved = true;
+    }
+    return moved;
+  }
+  // only the land in the picture is drawn
+  #sift(rig) {
+    const f = rig.floor,
+      { x } = this.ground.position,
+      within = (a, b, [lo, hi]) => a < hi + SPARE && b > lo - SPARE;
+    for (const { copy, min, max } of this.copies) {
+      const dx = x + copy.position.x;
+      copy.visible = !f || (within(min.x + dx, max.x + dx, f.x) && within(min.z, max.z, f.z));
+    }
+  }
+  // the shadows go with the camera
+  heart({ x, z }) {
+    return { x, z };
   }
   // puts every figure down for a picture w units wide
   lay({ pw }, w) {
@@ -166,7 +214,7 @@ export class WorldLevel extends Level {
         points,
         ROOM.map(r => r * wide),
       );
-    this.land.scale.y = RELIEF * u;
+    this.ground.scale.y = RELIEF * u;
     this.figures.forEach((f, i) => f.place(spots[i][0] * u, LAND * RELIEF * u, (spots[i][1] * u) / lean, wide * u, el));
     this.wake(null);
   }

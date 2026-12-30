@@ -1,8 +1,8 @@
 """Checks the interface: raw values in style.css, then five screen sizes in a real browser. Changes nothing and exits 1 on a failure.
-Run: uv run --with playwright python <mockup>/tools/check-ui.py [--shots <folder>] [look ...]
+Run: uv run --with playwright python <mockup>/tools/check-ui.py [--shots <folder>]
 It fails on a raw px, ms, hex or font size, a target under 44 px, a button with two lines or cut words, buttons that touch each other, sideways scroll, too many names, more controls on a phone than planned, a console message and a request to another server.
 MOCKUP=<folder> tests another copy of the page, such as the built one, with the style.css of this one.
---shots saves the world, a city, a card and the scene at every size, for the looks named after it."""
+--shots saves the world, a city, a card and the scene at every size."""
 import functools, glob, http.server, os, pathlib, re, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -56,30 +56,28 @@ def raw():
 
 
 args = sys.argv[1:]; shots = pathlib.Path(args[args.index("--shots")+1]) if "--shots" in args else None
-looks = [a for a in args if not a.startswith("--") and a != str(shots)] or ["chalk"]
 fails = [f"style.css:{n} raw value: {t}" for n, t in raw()]
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=PAGE)); threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/"
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=CHROME, args=ARGS)
-    for look in looks:
-        for w, h in SIZES:
-            phone = min(w, h) < 480; page = browser.new_context(viewport=dict(width=w, height=h), device_scale_factor=2 if phone else 1, has_touch=w < 1000).new_page(); at = f"{look} {w}x{h}"
-            page.on("console", lambda m: fails.append(f"{at} console {m.type}: {m.text[:200]}") if m.type in ("error", "warning") else None)
-            page.on("pageerror", lambda e: fails.append(f"{at} error: {e}"))
-            page.on("request", lambda r: fails.append(f"{at} outside request: {r.url}") if not r.url.startswith((base, "data:", "blob:")) else None)
-            page.goto(f"{base}?look={look}"); page.wait_for_selector("body.lit", timeout=90000)
-            for view, to in VIEWS:
-                page.evaluate("h => workingModel.go(h)", to); page.wait_for_timeout(400); page.wait_for_function(REST, timeout=90000)
-                # the names come up one drawing apart
-                page.evaluate("document.body.classList.remove('kb')"); page.wait_for_timeout(1500); got = page.evaluate(PROBE)
-                bad = list(got["out"]); names = {"card": 4, "scene": 0}.get(view, 7)
-                # on the world every city keeps its name, because the names are the only way in
-                if phone and view != "world" and got["plates"] > names: bad.append(f"{got['plates']} names")
-                if phone and got["controls"] > MOST + (view != "world"): bad.append(f"{got['controls']} controls")
-                print("ok  " if not bad else "FAIL", at, view, f"controls {got['controls']}, names {got['plates']}, sheet {got['sheet']} px", *bad, flush=True); fails += [f"{at} {view} {b}" for b in bad]
-                if shots: page.screenshot(path=str(shots/f"ui-{look}-{w}x{h}-{view}.png"))
-            page.context.close()
+    for w, h in SIZES:
+        phone = min(w, h) < 480; page = browser.new_context(viewport=dict(width=w, height=h), device_scale_factor=2 if phone else 1, has_touch=w < 1000).new_page(); at = f"{w}x{h}"
+        page.on("console", lambda m: fails.append(f"{at} console {m.type}: {m.text[:200]}") if m.type in ("error", "warning") else None)
+        page.on("pageerror", lambda e: fails.append(f"{at} error: {e}"))
+        page.on("request", lambda r: fails.append(f"{at} outside request: {r.url}") if not r.url.startswith((base, "data:", "blob:")) else None)
+        page.goto(base); page.wait_for_selector("body.lit", timeout=90000)
+        for view, to in VIEWS:
+            page.evaluate("h => workingModel.go(h)", to); page.wait_for_timeout(400); page.wait_for_function(REST, timeout=90000)
+            # the names come up one drawing apart
+            page.evaluate("document.body.classList.remove('kb')"); page.wait_for_timeout(1500); got = page.evaluate(PROBE)
+            bad = list(got["out"]); names = {"card": 4, "scene": 0}.get(view, 7)
+            # on the world every city keeps its name, because the names are the only way in
+            if phone and view != "world" and got["plates"] > names: bad.append(f"{got['plates']} names")
+            if phone and got["controls"] > MOST + (view != "world"): bad.append(f"{got['controls']} controls")
+            print("ok  " if not bad else "FAIL", at, view, f"controls {got['controls']}, names {got['plates']}, sheet {got['sheet']} px", *bad, flush=True); fails += [f"{at} {view} {b}" for b in bad]
+            if shots: page.screenshot(path=str(shots/f"ui-{w}x{h}-{view}.png"))
+        page.context.close()
     browser.close()
 server.shutdown()
 print("failures", len(fails), *fails, sep="\n"); sys.exit(bool(fails))

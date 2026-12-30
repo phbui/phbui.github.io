@@ -101,6 +101,10 @@ export class Level {
     const k = 1 - clamp(rig.w / rig.homeW, 0, 1) ** 1.4;
     return { x: this.cx, z: this.cz, hx: (this.W / 2) * k, hz: (this.H / 2) * k };
   }
+  // the middle of what the shadows cover when they cover all of it
+  heart() {
+    return { x: this.cx, z: this.cz };
+  }
   // the thing a zoom with the buttons goes to: { id, x, z }, or null
   aim() {
     return null;

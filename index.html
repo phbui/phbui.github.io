@@ -5,16 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>phi bui: the working model</title>
 <meta name="description" content="phi bui builds robots and tools for cities. this is a map of the world with his work on it.">
-<meta name="theme-color" content="">
+<meta name="theme-color" content="#fff8ea">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='1.6' height='14' fill='%231c1b19'/%3E%3Crect x='4.6' y='1.6' width='9' height='6' fill='%23c8452d'/%3E%3C/svg%3E">
 <script>
-// the look is known before the first picture, so the page never flashes another one
+// what the first picture needs to know, so the page never flashes another one
 {
   const u = new URLSearchParams(location.search);
-  let s, m;
-  try { s = localStorage.getItem('wm-look'); m = localStorage.getItem('wm-motion'); } catch {}
+  let m;
+  try { m = localStorage.getItem('wm-motion'); } catch {}
   const root = document.documentElement;
-  root.dataset.style = u.get('look') || u.get('style') || s || '';
   // what the visitor chose here counts for more than the setting of the device. ask: nothing was chosen yet, or the address says ?ask
   const less = matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.dataset.motion = u.has('ask') ? 'ask' : m || (less ? 'ask' : 'on');
@@ -45,8 +44,8 @@
 #ask [data-motion='on'] { background: var(--red); color: var(--paper); }
 @media (max-height: 480px) { #ask { width: min(34rem, calc(100vw - 2 * var(--s4))); padding: var(--s4); } #ask p { font: var(--t-small); margin-bottom: var(--s2); } #ask button { display: inline-block; width: calc(50% - var(--s1)); } }
 /* the loading animation: a little town on its foot. It is here and not in style.css, so it shows with the first paint. js/ui/opening.js takes it away.
-   A look dresses it with its --town colours. Only transform and opacity move, so the 3D may start beside it */
-#opening { position: absolute; left: 50%; top: 64%; translate: -50% -50%; width: 180px; text-align: center; pointer-events: none; transition: opacity var(--d-sheet); }
+   The look dresses it with its --town colours. Only transform and opacity move, so the 3D may start beside it */
+#opening { position: absolute; left: calc(50% - var(--column) / 2); top: 50%; translate: -50% -50%; width: 180px; text-align: center; pointer-events: none; transition: opacity var(--d-sheet); }
 #opening.gone { opacity: 0; }
 #opening .town { position: relative; height: 176px; }
 #opening i { position: absolute; display: block; transform-origin: 50% 100%; }
@@ -63,8 +62,9 @@
 #opening[data-step='1'] span:nth-of-type(-n+1), #opening[data-step='2'] span:nth-of-type(-n+2), #opening[data-step='3'] span { background: var(--red); }
 #opening .late, .stuck #opening:not(.failed) p:not(.late), #opening.failed span, .nogl #opening:not(.failed) { display: none; }
 .stuck #opening:not(.failed) .late { display: inline-block; }
-.open #opening { top: 27%; }
-@media (max-height: 480px) { #opening, .open #opening { top: 50%; scale: .85; } }
+.stuck #opening, .nogl #opening { left: 50%; }
+.nogl.open #opening { top: 27%; }
+@media (max-height: 480px) { #opening, .nogl.open #opening { top: 50%; scale: .85; } }
 html[data-motion='on'] {
   &:not(.stuck) #opening:not(.failed) .town i { animation: up 4s calc((var(--n) * 2 - 1) * var(--d-step)) infinite both; }
   &:not(.stuck) #opening:not(.failed) .town .fly { animation: fly 4s infinite both; }
@@ -104,10 +104,10 @@ html[data-motion='on'] {
       <button id="up" type="button" data-tool="up"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4l-6 6 6 6M3 10h14"/></svg><span>world</span></button>
       <h1>hi, i'm phi bui.</h1>
       <span id="where"></span>
-      <a class="quiet" href="https://phbui.github.io/academic/"><span>go to academic <span>site <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4l6 6-6 6M17 10H3"/></svg></span></span></a>
+      <a class="quiet" href="https://phbui.github.io/academic/"><span>visit academic <span>site <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4l6 6-6 6M17 10H3"/></svg></span></span></a>
     </div>
     <p id="line">i build robots and tools for cities. tap a city.</p>
-    <noscript><style>#stage,#bar,#line,#up{display:none!important}</style><p>this page needs javascript for the model. everything is also on <a href="https://phbui.github.io/academic/">the academic page</a>.</p></noscript>
+    <noscript><style>#stage,#bar,#line,#up{display:none!important}#side,#head{visibility:visible!important;transform:none!important}</style><p>this page needs javascript for the model. everything is also on <a href="https://phbui.github.io/academic/">the academic page</a>.</p></noscript>
   </header>
   <nav id="bar" aria-label="main">
     <button type="button" data-go="list">list</button>
@@ -144,7 +144,6 @@ html[data-motion='on'] {
   <button type="button" id="badge" data-own data-go="" aria-label="back to the world map"></button>
   <div id="left" data-own>
     <button type="button" data-tool="home" id="whole">whole map</button>
-    <button type="button" data-tool="look" id="look" title="change how it looks"></button>
   </div>
   <div id="tools" data-own role="group" aria-label="view">
     <button type="button" data-tool="pause" aria-pressed="false" aria-label="pause motion"><svg viewBox="0 0 20 20"><path class="i-pause" d="M6 4v12M14 4v12"/><path class="i-play" d="M7 4l10 6-10 6z"/></svg></button>

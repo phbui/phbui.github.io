@@ -29,6 +29,7 @@ const sec = ms => ms / 1000,
   HASTE = 8, // a tap on the way makes the rest of a trip so many times as fast
   LINGER = [0.45, 1.2], // the camera slows down to this share of its speed when the houses at the end of its flight are not up yet, for so many seconds at most
   FLYING = ['fly', 'oy', 'sc'],
+  CALM = 4, // pictures in a row with nothing on its way
   HOLD = 1.5, // seconds. With reduced motion a picture waits so long for the houses of the next one
   CLOSER = 0.8, // the blocks get lower as the camera comes closer, see stature.js, so the shadows of a whole table are drawn again whenever the width of the picture has changed by this factor
   SHADE = 1.7, // the shadow map covers so many widths of the picture to each side
@@ -62,7 +63,7 @@ export class View extends EventTarget {
     this.waited = 0; // seconds that a flight has waited
     this.dusk = false; // the shadows come up when the blocks stand
     this.dirty = true;
-    this.#boot(opts.style);
+    this.#boot();
   }
   say(type, detail) {
     this.dispatchEvent(new CustomEvent(type, { detail }));
@@ -96,7 +97,7 @@ export class View extends EventTarget {
     this.r.forceContextLoss();
   }
 
-  #boot(style) {
+  #boot() {
     const r = (this.r = new T.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' }));
     r.toneMapping = T.NoToneMapping;
     r.shadowMap.enabled = true;
@@ -122,7 +123,7 @@ export class View extends EventTarget {
     this.ladder = new QualityLadder(this, this.phone);
     new Revival(this);
     this.resize();
-    this.setStyle(style);
+    this.painter.wear();
     listen(this);
   }
 
@@ -299,15 +300,16 @@ export class View extends EventTarget {
   // ---- size, first view and light
   resize() {
     const w = this.stage.clientWidth,
-      h = this.stage.clientHeight;
-    if (!w || !h || (w === this.rig.pw && h === this.rig.ph && this.portrait !== undefined)) return;
+      h = this.stage.clientHeight,
+      left = this.stage.offsetLeft;
+    if (!w || !h || (w === this.rig.pw && h === this.rig.ph && left === this.rig.left && this.portrait !== undefined)) return;
     if (this.travelling) {
       this.reframe = true;
       this.hurry();
     }
     const rests = this.still === 'first' || this.whole;
     this.portrait = w / (h - this.hi.t - this.hi.b) < 0.95;
-    this.rig.size(w, h);
+    this.rig.size(w, h, left);
     this.badge.measure();
     this.rig.closeW = this.#sized(CLOSE);
     this.quality(this.ladder.q);
@@ -447,11 +449,11 @@ export class View extends EventTarget {
   // the canvas gets its new size in one go, and none when nothing has changed
   #sharpness(dots) {
     const { r, canvas, rig } = this,
-      size = [rig.pw, rig.ph, dots];
+      size = [rig.cw, rig.ph, dots];
     if (this.sized?.every((n, i) => n === size[i])) return;
     this.sized = size;
     r.setDrawingBufferSize(...size);
-    Object.assign(canvas.style, { width: `${rig.pw}px`, height: `${rig.ph}px` });
+    Object.assign(canvas.style, { left: `${-rig.left}px`, width: `${rig.cw}px`, height: `${rig.ph}px` });
   }
   // readies the paint of a city while the visitor looks at the map, so the first city opens without a jam. One small thing of every kind is drawn, with a shadow
   async warm() {
@@ -468,7 +470,7 @@ export class View extends EventTarget {
     const meshes = [];
     root.traverseVisible(o => o.isMesh && meshes.push(o));
     await new Promise(done => {
-      this.trials.push({ root, meshes, did: [], shades, done, style: this.painter.style });
+      this.trials.push({ root, meshes, did: [], shades, done });
       this.dirty = true;
     });
   }
@@ -477,14 +479,6 @@ export class View extends EventTarget {
     const { r, rig, scene } = this;
     if (r.extensions.has('KHR_parallel_shader_compile')) await Promise.race([r.compileAsync(root, rig.cam, scene), pause(PATIENCE)]);
     else r.compile(root, rig.cam, scene);
-  }
-  // builds the programs that a look needs for this table, while the table keeps the look of now
-  async practise(style) {
-    if (this.dead || !this.level) return;
-    this.painter.skin(this.scene, style);
-    const built = this.#compile(this.scene);
-    this.painter.skin(this.scene);
-    await built;
   }
   // the dress rehearsal, right before the real picture covers it. A few milliseconds in one picture
   #rehearse() {
@@ -498,13 +492,8 @@ export class View extends EventTarget {
     let redo = false;
     for (const o of shown) o.visible = false;
     do {
-      const { root, meshes, did, shades, done, style } = trials[0],
+      const { root, meshes, did, shades, done } = trials[0],
         m = meshes.pop();
-      // the visitor chose another look since, and nobody would free the programs of the old one
-      if (style !== this.painter.style) {
-        this.painter.skin(root);
-        trials[0].style = this.painter.style;
-      }
       if (!root.parent) {
         scene.add(root);
         if (m) m.visible = false;
@@ -568,18 +557,16 @@ export class View extends EventTarget {
   #shadowBox() {
     const {
       rig,
-      level: { cx, cz, reach },
+      level: { reach },
     } = this;
-    if (rig.w > this.nearW) return { x: cx, z: cz, r: reach, far: Math.max(2400, reach * 2.5), near: false, w: rig.w };
+    if (rig.w > this.nearW) return { ...this.level.heart(rig), r: reach, far: Math.max(2400, reach * 2.5), near: false, w: rig.w };
     const r = clamp(rig.w * SHADE, 260, this.#shadowMost),
       f = rig.sc > 0.5 ? 60 : r * 0.45;
     return { x: rig.x + rig.f.x * f, z: rig.z + rig.f.z * f, r, far: Math.max(2400, r * 2.6), near: true, w: rig.w };
   }
-  // resolves when the table wears it
-  setStyle(id) {
-    const worn = this.painter.use(id);
-    if (this.lit && !this.anims.has('lamp')) this.painter.lamp(1);
-    return worn;
+  // the column has come in, and nobody sees what is under it any more
+  covered() {
+    this.rig.under = false;
   }
   lampOn() {
     if (this.lit) return;
@@ -1042,10 +1029,12 @@ export class View extends EventTarget {
     if (waits) this.waited += dt;
     this.pace = damp(this.pace, waits ? LINGER[0] : 1, 8, dt);
     for (const [k, a] of [...this.anims]) {
-      // a picture that waits for the next one, see cut()
-      if (a.holds && (a.held === undefined || (this.level.loading && a.held < HOLD))) {
+      // a picture that waits for the next one, see cut(). A city asks for its houses a picture or two later, so it has to be complete a few times in a row
+      if (a.holds) {
+        a.calm = this.level.loading ? 0 : (a.calm ?? 0) + 1;
         a.held = (a.held ?? 0) + dt;
-        continue;
+        if (a.calm < CALM && a.held < HOLD) continue;
+        a.holds = false;
       }
       a.t += dt * (this.travelling ? this.haste : FLYING.includes(k) ? this.pace : 1);
       const u = Math.min(1, a.t / a.dur);
@@ -1079,6 +1068,7 @@ export class View extends EventTarget {
   // draws the shadows again when they are due, or when the picture has left what they cover
   #shade(flies) {
     const { rig: g, box, level, nearW: N } = this,
+      heart = level.heart(g),
       due = this.shadowDue !== undefined && now() >= this.shadowDue && !(flies && this.shadowed && g.w < N && box && !box.near),
       left = flies
         ? box?.near && g.w > box.w * 1.35
@@ -1089,7 +1079,9 @@ export class View extends EventTarget {
               Math.hypot(g.x + g.f.x * box.r * 0.45 - box.x, g.z + g.f.z * box.r * 0.45 - box.z) > box.r * 0.5 ||
               g.w > box.w * 1.5 ||
               g.w < box.w * 0.45
-            : g.w < N * 0.9 || (!level.steady && (g.w < box.w * CLOSER || g.w > box.w / CLOSER)));
+            : g.w < N * 0.9 ||
+              Math.hypot(heart.x - box.x, heart.z - box.z) > box.r * 0.2 ||
+              (!level.steady && (g.w < box.w * CLOSER || g.w > box.w / CLOSER)));
     if (due || left) {
       if (this.mayShade) {
         this.#light();
@@ -1103,8 +1095,13 @@ export class View extends EventTarget {
     this.painter.frame();
     this.r.info.reset();
     this.shadowDrawn = this.r.shadowMap.needsUpdate;
-    const a = now();
+    const a = now(),
+      { left, pw, ph, under } = this.rig;
+    // what the column covers is not painted
+    this.r.setScissor(left, 0, pw, ph);
+    this.r.setScissorTest(left > 0 && !under);
     this.r.render(this.scene, this.rig.cam);
+    this.r.setScissorTest(false);
     this.cpu = mix(this.cpu || 0, now() - a, 0.1);
     this.drawn = (this.drawn || 0) + 1;
   }

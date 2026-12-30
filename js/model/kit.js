@@ -106,7 +106,8 @@ export class Kit {
     make[name](a);
   }
   // a flat sheet with straight sides: a card layer or a piece of land. soft: its sides take the light of its top, so a low step does not look like a crack. rings: the outline first, then the holes, as points [x, z]
-  sheet(rings, lo, hi, color, soft) {
+  // side: is there a side between these two corners
+  sheet(rings, lo, hi, color, soft, side = () => true) {
     K.set(color);
     const put = (x, y, z, nx, ny, nz, e) => {
         this.p.push(x, y, z);
@@ -122,6 +123,7 @@ export class Kit {
           dx = b.x - a.x,
           dz = b.y - a.y,
           l = Math.hypot(dx, dz) || 1;
+        if (!side(a, b)) return;
         for (const [q, y] of [
           [0, 0],
           [1, 0],

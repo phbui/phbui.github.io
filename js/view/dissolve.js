@@ -44,8 +44,8 @@ export class Dissolve {
   // grow: how much bigger it gets while it fades. at: the point of the screen that stays where it is
   play(grow, { x, y }) {
     const { view, mesh, now } = this,
-      { pw, ph } = view.rig;
-    now.uAt.value.set(x / pw, 1 - y / ph);
+      { cw, left, ph } = view.rig;
+    now.uAt.value.set((x + left) / cw, 1 - y / ph);
     mesh.visible = true;
     const show = u => {
       now.uLeft.value = 1 - u;

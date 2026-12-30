@@ -15,13 +15,12 @@ ESBUILD = os.environ.get("ESBUILD") or next(p for p in (d/"bin/esbuild" for d in
 NAMED = ["js/model/atlas.js", "js/model/figures.js", "js/model/landmarks.js", "js/model/rise.js"]
 QUALITY = 55  # of the loading pictures, as webp
 MARK = "built by tools/build.py"
-# asks for the loading picture ahead of the scripts, by the look and the shape of the screen. style.css shows the one for a phone up to a square.
+# asks for the loading picture ahead of the scripts, the one that theme.css names for this width.
 # The map comes early too, but not for a visitor who starts in a city
 FIRST = """<script>
 {
-  const early = o => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload' }, o)),
-    still = innerWidth > innerHeight ? '--still-desktop' : '--still-phone';
-  early({ as: 'image', fetchPriority: 'high', href: getComputedStyle(document.documentElement).getPropertyValue(still).trim().slice(4, -1) });
+  const early = o => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload' }, o));
+  early({ as: 'image', fetchPriority: 'high', href: getComputedStyle(document.documentElement).getPropertyValue('--still').trim().slice(4, -1) });
   if (!location.hash) early({ as: 'fetch', crossOrigin: 'anonymous', href: '@data@/world.json' });
 }
 </script>"""

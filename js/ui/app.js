@@ -2,8 +2,7 @@
 import { SITE } from '../data/site.js';
 import { SIZE, TIME } from '../data/tokens.js';
 import { atlas } from '../model/atlas.js';
-import { STYLES, styleClass } from '../view/styles/index.js';
-import { $, hasWebGL, isLow, isWide, pageColour, query, stored } from './dom.js';
+import { $, hasWebGL, isLow, isWide, query, stored } from './dom.js';
 import { Hint } from './hint.js';
 import { Opening } from './opening.js';
 import { PANELS } from './panels/index.js';
@@ -11,10 +10,10 @@ import { Route } from './route.js';
 import { Sheet, heightOf } from './sheet.js';
 
 const body = document.body,
-  LOOK = 'wm-look',
   MOTION = 'wm-motion', // what the visitor chose, on or off. index.html reads it
   MAP = $('#stage').getAttribute('aria-label'), // what a screen reader calls the model on the world
-  SLACK = 120; // pixels
+  SLACK = 120, // pixels
+  LATE = 8000; // milliseconds. On a slow line the list and the header come before the map
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 export class App {
@@ -27,14 +26,12 @@ export class App {
   seen = new Set(); // addresses and cities already visited
   constructor() {
     this.el = $('#panel');
-    this.style = styleClass(document.documentElement.dataset.style).id;
     this.panels = Object.fromEntries(PANELS.map(P => [P.id, new P(this, $(P.host))]));
     this.sheet = new Sheet(this.el, { moved: () => this.resized(), away: () => this.back() });
     this.hint = new Hint(this);
     this.opening = new Opening();
     this.wide = isWide();
     body.classList.toggle('calm', this.calm);
-    this.#paint();
     document.addEventListener('click', e => this.#click(e));
     addEventListener('motion', () => this.#chosen()); // the answer to the question of index.html
     document.addEventListener('keydown', e => this.#key(e));
@@ -48,6 +45,7 @@ export class App {
     this.route.begin();
     if (this.route.at.over) this.town = this.route.under; // a reload under a panel comes back to the same city
     this.#apply();
+    setTimeout(() => this.#reveal(), LATE);
     this.#load();
   }
   // the city we are in, or null on the world and at the shelf, which stands on the world
@@ -261,7 +259,7 @@ export class App {
   }
   // the same for the first view, with the view buttons
   #homeInsets() {
-    const under = $('#look').offsetHeight || SIZE.tap,
+    const under = SIZE.tap,
       gap = SIZE.space[2];
     if (this.wide) return { t: 0, b: isLow() ? under + gap * 2 : 0 };
     const c = body.className;
@@ -287,7 +285,6 @@ export class App {
     if (name === 'up') return this.up(); // it needs no model
     const v = this.view;
     if (!v?.level) return;
-    const next = () => STYLES[(STYLES.indexOf(styleClass(this.style)) + 1) % STYLES.length].id;
     ({
       home: () => {
         if (this.name === 'home') return v.goHome();
@@ -298,7 +295,6 @@ export class App {
       out: () => v.step(-1),
       turn: () => this.#turn(1),
       back: () => this.#turn(-1),
-      look: () => this.setStyle(next()),
       pause: () => this.pause(!v.paused),
     })[name]();
   }
@@ -397,24 +393,6 @@ export class App {
   #toys(v) {
     for (const id of this.on) v.toggle(id, true, false);
   }
-  // ?style= or ?look= wins, then the look chosen last time. Choosing one here changes both
-  setStyle(id) {
-    this.style = styleClass(id).id;
-    stored(LOOK, this.style);
-    const q = new URLSearchParams(location.search);
-    for (const k of ['style', 'look']) if (q.has(k)) q.set(k, this.style);
-    if (q.size) history.replaceState(history.state, '', `${location.pathname}?${q}${location.hash}`);
-    this.panel?.mark('look', this.style);
-    // the page and the table change together
-    if (this.view) this.view.setStyle(this.style).then(() => this.style === styleClass(id).id && this.#paint());
-    else this.#paint();
-  }
-  #paint() {
-    document.documentElement.dataset.style = this.style;
-    $('#look').textContent = styleClass(this.style).label;
-    $('meta[name=theme-color]').content = pageColour('paper');
-  }
-
   // ---- the model
   async #load() {
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
@@ -426,7 +404,6 @@ export class App {
       if (wasOpening()) throw new Error('the last visit stopped while a city was opening');
       const v = new View($('#stage'), $('#gl'), $('#flags'), {
         reduced: this.calm,
-        style: this.style,
         insets: this.#homeInsets(),
       });
       this.view = v;
@@ -437,7 +414,6 @@ export class App {
       v.corner = () => this.#boxes('#badge')[0];
       this.pause(v.paused);
       this.#listen(v);
-      if (this.city) $('#still').hidden = true;
       await this.travel.begin(this.level);
       this.opening.step(3, 'turning on the lights.');
       body.dataset.level = this.level;
@@ -537,26 +513,34 @@ export class App {
     $('#flags').addEventListener('pointerdown', early, true);
     if (query.has('debug') || query.has('stats')) import('./stats.js').then(({ Stats }) => new Stats(this, v));
   }
-  // the first picture: the lamp goes on and the little town leaves, then the plates come up, then the hint
+  // the header, the bar and the panels come in
+  #reveal() {
+    body.classList.remove('loading');
+  }
+  // the first picture: the little town leaves and the column comes, then the plates and the lamp, then the hint
   #shown(v) {
     const later = (ms, act) => setTimeout(act, this.calm ? 0 : ms);
     this.firstModel = performance.now();
-    body.classList.remove('loading');
-    body.classList.add('live');
+    body.classList.add('live', 'entering');
     v.plates.seen(this.seen);
     if (this.panel?.constructor.model) this.panel.refresh();
     this.#toys(v);
     this.#insets();
     later(TIME.sheet, () => {
       v.lampOn();
+      $('#still').hidden = true; // the model fills the whole screen now, so the column slides over one picture
       body.classList.add('lit');
       this.opening.done();
+      this.#reveal();
     });
     later(TIME.sheet + TIME.quick, () => {
       v.raise(this.calm);
       this.tapReady = performance.now();
-      $('#still').hidden = true;
       if (!v.selected) v.hover(v.level.start);
+    });
+    later(TIME.sheet * 3, () => {
+      v.covered();
+      body.classList.remove('entering');
     });
     // the visitor may have gone back while the city of the link was loading
     if (this.route.hash || this.travel.goal !== this.level) this.#move();

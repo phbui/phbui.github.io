@@ -15,9 +15,6 @@ export class CitiesPanel extends Panel {
     return 'where it all stands';
   }
   body() {
-    return `<p class="meta">${SITE.how}</p>${cityRows()}${this.looks()}`;
-  }
-  mounted() {
-    this.onLooks();
+    return `<p class="meta">${SITE.how}</p>${cityRows()}`;
   }
 }

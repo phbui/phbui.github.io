@@ -3,12 +3,9 @@ import { Style } from './style.js';
 const PAPER = '#fff8ea',
   DESK = '#b9a7b5',
   VIOLET = '#4f4a78';
-// Thick chalky paint at midday.
+// Thick chalky paint at midday. It is the only look of the page.
 export class ChalkNoon extends Style {
   static id = 'chalk';
-  static label = 'chalk noon';
-  static about = 'thick chalky paint at midday.';
-  static chips = ['iShade', 'iLit', 'iWater'];
   static page = {
     paper: PAPER,
     ink: '#33274a',
