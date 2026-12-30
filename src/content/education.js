@@ -6,7 +6,7 @@
 //   degreeUrl        program page
 //   school, schoolUrl
 //   start, end       "YYYY-MM", end is null while the degree is in progress
-//   gpa, notes       optional extras for skins that want them
+//   notes            optional extra for skins that want it
 export const education = [
   {
     id: "wpi-bs",
@@ -18,7 +18,6 @@ export const education = [
     schoolUrl: "https://www.wpi.edu/",
     start: "2021-08",
     end: "2023-12",
-    gpa: "3.8/4.0",
     notes: "Graduated with distinction.",
   },
   {
@@ -31,7 +30,6 @@ export const education = [
     schoolUrl: "https://www.tufts.edu/",
     start: "2024-09",
     end: "2025-05",
-    gpa: "3.8/4.0",
   },
   {
     id: "nyu-phd",

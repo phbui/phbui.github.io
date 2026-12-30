@@ -187,7 +187,6 @@ export const community = [
       "Inducted into the Honos Civicus Society for the work.",
     ],
     aboutLabel: "Untitled",
-    aboutUrl: "https://untitled.boston/",
     about: "Co-Founder, Dec 2023 - May 2026",
   },
   {
