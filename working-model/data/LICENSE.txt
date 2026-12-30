@@ -1,0 +1,10 @@
+Contains information from OpenStreetMap, (c) OpenStreetMap contributors, through the Overture Maps Foundation.
+
+These files are made available under the Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+- the water files of every city
+- all block files of singapore, pittsburgh and lab
+Any rights in their contents are licensed under the Database Contents License 1.0, https://opendatacommons.org/licenses/dbcl/1-0/
+You may copy, change and share them under the same license.
+
+Other files here come from other open data. credits.json names the source and the terms of each.
+https://www.openstreetmap.org/copyright

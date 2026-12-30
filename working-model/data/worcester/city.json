@@ -1,0 +1,20 @@
+{
+  "id": "worcester",
+  "kind": "city",
+  "plate": "worcester",
+  "country": "united states",
+  "lon": -71.8035,
+  "lat": 42.2675,
+  "w": 4000,
+  "h": 3000,
+  "groups": [
+    {"id": "wpi", "plate": "wpi", "places": ["wpi-fuller", "wpi-campus"]}
+  ],
+  "places": [
+    {"id": "wpi-fuller", "plate": "computer science at wpi", "precision": "building", "e": 1788, "n": 2347, "y": 32.0, "where": "on the map: the computer science building at wpi, in worcester."},
+    {"id": "wpi-campus", "plate": "wpi", "precision": "campus", "e": 1616, "n": 2270, "y": 30.0, "where": "on the map: somewhere on campus at wpi, in worcester."},
+    {"id": "worcester-city-hall", "plate": "city hall", "precision": "building", "e": 2115, "n": 946, "y": 34.0, "where": "on the map: city hall, in worcester. the city runs the tool now."},
+    {"id": "ywca", "plate": "the ywca", "precision": "building", "e": 2354, "n": 666, "y": 16.0, "where": "on the map: the ywca, in worcester."}
+  ],
+  "credits": ["massgis", "usgs", "overture", "osm"]
+}

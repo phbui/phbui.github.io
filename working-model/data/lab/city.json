@@ -1,0 +1,14 @@
+{
+  "id": "lab",
+  "kind": "plinth",
+  "plate": "the air force lab",
+  "country": "united states",
+  "lon": -86.4987,
+  "lat": 30.5179,
+  "w": 1500,
+  "h": 1500,
+  "places": [
+    {"id": "florida-lab", "plate": "the air force lab", "precision": "outside", "disc": {"e": -160, "n": 752, "km": 1, "bearing": 270}}
+  ],
+  "credits": ["overture", "usgs", "osm"]
+}

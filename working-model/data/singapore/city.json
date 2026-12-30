@@ -1,0 +1,14 @@
+{
+  "id": "singapore",
+  "kind": "plinth",
+  "plate": "singapore",
+  "country": "singapore",
+  "lon": 103.95989,
+  "lat": 1.33523,
+  "w": 1500,
+  "h": 1500,
+  "places": [
+    {"id": "sg-expo", "plate": "singapore expo", "precision": "building", "e": 741, "n": 741, "y": 18.0, "where": "shown at singapore expo, in january 2026."}
+  ],
+  "credits": ["overture", "google", "osm"]
+}
