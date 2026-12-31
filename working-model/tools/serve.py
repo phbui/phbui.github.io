@@ -4,7 +4,8 @@ import argparse, functools, http.server, json, os, pathlib, re, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOREVER = re.compile(r"/data-[0-9a-f]{10}/|-[0-9a-f]{10}\.\w+$|/js/[A-Z0-9]{8}\.js$")
-TYPES = {".js": "text/javascript", ".json": "application/json", ".html": "text/html; charset=utf-8", ".webp": "image/webp", ".woff2": "font/woff2", ".bin": "application/octet-stream", ".txt": "text/plain; charset=utf-8"}
+TYPES = {".js": "text/javascript", ".json": "application/json", ".html": "text/html; charset=utf-8", ".webp": "image/webp", ".woff2": "font/woff2", ".bin": "application/octet-stream", ".txt": "text/plain; charset=utf-8",
+         ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png", ".ico": "image/x-icon", ".pdf": "application/pdf", ".stl": "model/stl"}  # the second line is for the archive
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

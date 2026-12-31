@@ -3,6 +3,7 @@ import { Panel } from '../panel.js';
 const ROWS = [
   ['contact', 'say hi'],
   ['settings', 'settings'],
+  ['archive', 'portfolio archive'],
   ['credits', 'where the data comes from'],
 ];
 export class MorePanel extends Panel {
