@@ -25,18 +25,6 @@ export const publications = [
     ],
   },
   {
-    id: "scps-full",
-    title: "State-Wise Constrained Policy Shaping for Runtime Normative Supervision",
-    year: "2026",
-    status: "Manuscript",
-    projectId: "metrics-driven-safe-rl-for-ai-driving",
-    lines: [
-      ["State-Wise Constrained Policy Shaping for"],
-      ["Runtime Normative Supervision"],
-      ["Full-paper manuscript that extends the AIGOV workshop paper."],
-    ],
-  },
-  {
     id: "scoring-rules",
     title: "Scoring Rules Certify Reporting, Not Seeking: A Dilemma for Level-Based Rewards in Sequential, Embodied Perception",
     authors: "P. Bui",
