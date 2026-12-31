@@ -1,5 +1,6 @@
 // The register of panels.
 import { AboutPanel } from './about.js';
+import { ArchivePanel } from './archive.js';
 import { CardPanel } from './card.js';
 import { CitiesPanel } from './cities.js';
 import { ContactPanel } from './contact.js';
@@ -17,6 +18,7 @@ export const PANELS = [
   PlacePanel,
   AboutPanel,
   MorePanel,
+  ArchivePanel,
   CreditsPanel,
   ContactPanel,
   SettingsPanel,

@@ -11,7 +11,7 @@ PAGE = os.environ.get("MOCKUP", str(ROOT))
 CHROME = sorted(glob.glob(str(pathlib.Path.home()/".cache/ms-playwright/chromium-*/chrome-linux64/chrome")))[-1]
 ARGS = ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
 SIZES = ((390, 844), (360, 640), (844, 390), (820, 1180), (1440, 900))
-VIEWS = (("world", ""), ("city", "boston"), ("place", "boston/bu-cds"), ("more", "more"), ("card", "boston/robot-balls"), ("scene", "boston/robot-balls/scene"))
+VIEWS = (("world", ""), ("city", "boston"), ("place", "boston/bu-cds"), ("more", "more"), ("archive", "archive"), ("card", "boston/robot-balls"), ("scene", "boston/robot-balls/scene"))
 # the plan is eight, and in a city the piece in the corner is one more
 MOST = 8
 PROBE = """() => {

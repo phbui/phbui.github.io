@@ -15,6 +15,10 @@ export const LINKS = [
   ['google scholar', 'https://scholar.google.com/citations?user=wFBXu1sAAAAJ'],
   ['cv (pdf)', 'https://phbui.github.io/academic/assets/Philip-Bui-CV.pdf'],
 ];
+// earlier versions of this site, newest first. archive/README.md says how to add one
+export const ARCHIVE = [
+  { name: 'the robot', years: '2023 to 2026', line: 'a black and red page with a wireframe robot that turns as you scroll.', href: 'archive/robot/' },
+];
 export const KINDS = [
   ['project', 'things i made'],
   ['job', 'jobs'],
