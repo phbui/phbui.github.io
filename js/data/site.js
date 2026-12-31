@@ -18,6 +18,7 @@ export const LINKS = [
 // earlier versions of this site, newest first. archive/README.md says how to add one
 export const ARCHIVE = [
   { name: 'the robot', years: '2023 to 2026', line: 'a black and red page with a wireframe robot that turns as you scroll.', href: 'archive/robot/' },
+  { name: 'the desert', years: '2023', line: 'a cream page with hand-drawn cacti and hills, and two school projects.', href: 'archive/desert/' },
 ];
 export const KINDS = [
   ['project', 'things i made'],

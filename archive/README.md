@@ -5,6 +5,7 @@ Each folder is one finished build of an earlier home page. It is frozen: nobody 
 | Folder | Years | Built from |
 | --- | --- | --- |
 | `robot` | 2023 to 2026 | `src/` at commit 8cef6f2 of phbui/phbui.github.io, 30 December 2026 |
+| `desert` | 2023 | branch `embedded` at commit c158c53, 6 March 2023. Artwork: https://bradynorum.com/. Taken out: the resume, three pictures that another server drew, and the personal email |
 
 To add one:
 
