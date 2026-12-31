@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://phbui.github.io/">
+    <link rel="stylesheet" href="Assets/styles.css">
+    <script src="Projects.js"></script>
+	<title>Bui (archived version, 2023)</title>
+    <link rel="icon" type="image/x-icon" href="Assets/favicon.ico">
+</head>
+
+<body>
+    <style>
+      #frozen { position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #111; color: #fff; font: 15px/1.5 'Courier New', Courier, monospace; text-align: center; }
+      #frozen a { display: inline-block; padding: 4px 2px; color: #fff; text-decoration: underline; }
+      /* the page has no viewport line, so a phone shows it small. The notice stays readable there */
+      @media (pointer: coarse) { #frozen { font-size: max(15px, 3.4vw); } }
+    </style>
+    <p id="frozen" role="note">archived version from march 2023. nothing here is updated. for current info, go to the <a href="/">main site</a> or the <a href="/academic/">academic site</a>.</p>
+    <div class="wrapper">
+        <img src="Assets/header.png" alt="Banner" class="caleb-corner">
+        <section class="leftist">
+            <div class="container">
+                <button id="projects-btn" class="slider-btn" data-menu="projects-menu">
+                    <h4>Projects</h4>
+                    <img src="Assets/Buttons/cactus2.png" alt="Small Cactus">
+                </button>
+                <div id="projects-menu" class="slider-menu"></div>
+                <div class="additional-container left">
+                    <ul>
+                    <div id="projects" class="card">
+                        <div id="s1" class="slider">
+                            <img class="proj" src="Assets/Images/IQP/testing-day.png" alt="Project Image">
+                            <img class="proj" src="Assets/Images/IQP/gameplay1.png" alt="Project Image">
+                            <img class="proj" src="Assets/Images/IQP/gameplay2.png" alt="Project Image">
+                            <img class="proj" src="Assets/Images/IQP/models.png" alt="Project Image">
+                            <img class="proj" src="Assets/Images/IQP/food-production.png" alt="Project Image">
+                            <img class="proj" src="Assets/Images/IQP/plot-system.png" alt="Project Image">
+        
+                            <div class="arrow left">&lt;</div>
+                            <div class="arrow right">&gt;</div>
+                            
+                            <div class="dots">
+                              <div class="dot active"></div>
+                              <div class="dot"></div>
+                              <div class="dot"></div>
+                              <div class="dot"></div>
+                              <div class="dot"></div>
+                              <div class="dot"></div>
+                            </div>
+                        </div>
+                        <a href="https://github.com/IQP-NCPOGD/nitrocycle">
+                            <h2 class="link">🔗 Nitrogen Cycle Public Outreach AR Game</h2>
+                        </a>
+                        <h4>October 2022 - March 2023</h4>
+                        <h4>In collaboration with WPI’s Interactive Qualifying Project program & STEM Education Center.</h4>
+                    </div>
+
+                    <div id="projects" class="card">
+                        <div id="s2" class="slider">
+                            <img class="proj" src="Assets/Images/CS3733/homepage.png" alt="Home Page">
+                            <img class="proj" src="Assets/Images/CS3733/dashboard.png" alt="Dashboard">
+                            <img class="proj" src="Assets/Images/CS3733/map.png" alt="Interactive Map">
+                            <img class="proj" src="Assets/Images/CS3733/service-request.png" alt="Service Request Page">
+                            <img class="proj" src="Assets/Images/CS3733/erd.png" alt="Entity Relation Diagram">
+                            <img class="proj" src="Assets/Images/CS3733/uml.png" alt="Unified Modeling Language Diagram">
+        
+                            <div class="arrow left">&lt;</div>
+                            <div class="arrow right">&gt;</div>
+                            
+                            <div class="dots">
+                              <div class="dot active"></div>
+                              <div class="dot"></div>
+                              <div class="dot"></div>
+                              <div class="dot"></div>
+                              <div class="dot"></div>
+                              <div class="dot"></div>
+                            </div>
+                        </div>
+                        <a href="https://github.com/phbui/BWH-Medical-Service-Request-System">
+                            <h2 class="link">🔗 Medical Service Request System</h2>
+                        </a>
+                        <h4>March 2022 - May 2022</h4>
+                        <h4>In collaboration with WPI’s CS3733 Software Engineering Course & Brigham and Women's Hospital.</h4>
+                    </div>
+
+                    <script>
+                        const slider1 = document.querySelector('#s1');
+                        const slider2 = document.querySelector('#s2');
+                    
+                        initSlider(slider1);
+                        initSlider(slider2);
+                    </script>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="container">
+                <button id="about-btn" class="slider-btn" data-menu="about-menu">
+                    <h4>About</h4>
+                    <img src="Assets/Buttons/structure.png" alt="Structure">
+                  </button>
+                <div id="about-menu" class="slider-menu"></div>
+                <div class="additional-container middle">
+                    <ul>
+                        <img src="Assets/Images/me.png"></img>
+                        <p>Hello there! I'm Phi(l), a first-generation Vietnamese-American college student 
+                        studying Computer Science at Worcester Polytechnic Institute. As a front-end 
+                        developer, I've mastered HTML, CSS, JavaScript, and frameworks like React to 
+                        create engaging user interfaces. Recently, I've developed an interest in software 
+                        development management, where my communication skills, attention to detail, 
+                        and task prioritization will make me an effective leader for any development team.
+                        </p>
+                    </ul>
+
+                </div>
+                
+            </div>
+        </section>
+
+        <ul style="z-index: 2;">
+
+            <ul style="margin-top: 20vh;">
+                <h1>Featured Project</h1>
+                <div style="display: flex; justify-content: center; align-items: center;">
+                    <div id="projects" class="card" style="width: 100%; margin-bottom: 20vh;">
+                        <div>
+                            <iframe id="metamorphosis" src="https://memoirspathos.github.io/"></iframe>
+                        </div>
+                        <a href="https://memoirspathos.github.io/">
+                            <h2 class="link">🔗 metamorphosis</h2>
+                        </a>
+                        <h4>March 2023</h4>
+                        <h4>In collaboration with Hami Trinh.</h4>
+                    </div>
+                </div>
+            </ul>
+
+            <ul style="margin-top: 20vh;">
+                <h1>Contact</h1>
+                <section class="centered">
+                    <div id="contact" class="card">
+                        <a href="mailto:phi.bui@nyu.edu" target="blank">
+                            <button >
+                                <img src="Assets/Buttons/email.png" alt="Email">
+                            </button>
+                        </a>
+                        <h2>Email</h2>
+                    </div>
+        
+                    <div id="contact" class="card">
+                        <a href="https://www.linkedin.com/in/phi-bui/" target="_blank">
+                            <button>
+                                <img src="Assets/Buttons/linkedin.png" alt="LinkedIn">
+                            </button>
+                        </a>
+                        <h2>LinkedIn</h2>
+                    </div>
+        
+                    <div id="contact" class="card">
+                        <a href="https://github.com/phbui" target="blank">
+                            <button >
+                                <img src="Assets/Buttons/github.png" alt="GitHub">
+                            </button>
+                        </a>
+                        <h2>GitHub</h2>
+                    </div>
+                </section> 
+            </ul>
+        </ul>
+
+
+        <script src="Home.js"></script>
+    </div>
+    <footer>
+        <p>Copyright 2023 © Philip Bui</p>
+    </footer>
+    <img src="Assets/bottom-header-alt.png" alt="Hills" class="fixed-image">
+</body>
+</html>
