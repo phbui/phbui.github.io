@@ -12,9 +12,8 @@ import hilab from "./hilab.jpg";
 import hami from "./hami.jpg";
 import gestaltCore from "./gestalt-memory.png";
 import background from "./background.jpg";
-import resume from "./Philip Bui - Resume.pdf";
 import cv from "./Philip Bui - CV.pdf";
 
 export const images = { chatgpt, wpi, mgbwh, mainEra, untitled, tarot, tufts, hilab, hami, gestaltCore };
-export const files = { resume, cv };
+export const files = { cv };
 export { background };

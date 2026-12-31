@@ -81,7 +81,6 @@ export const projects = [
     title: "Caption Enrichment",
     track: "academic",
     image: "tufts",
-    link: "https://github.com/phbui/real-time-captioning-extension",
     text: "LLM-augmented captions add tone, intent, emotion cues to audio subtitles, improving comprehension, reducing cognitive load for neurodivergent users.",
     dates: "Jan 2025 - May 2025",
     organization: "Tufts University",
@@ -186,7 +185,6 @@ export const projects = [
     title: "Untitled",
     track: "misc",
     image: "untitled",
-    link: "https://untitled.boston/",
     text: "A website I made for Untitled LLC, the underground arts collective I co-founded in Boston, MA.",
   },
   {

@@ -22,7 +22,6 @@ export const profile = {
     contact: "Get in contact with me:",
   },
   documents: [
-    { id: "resume", label: "resume.pdf", file: "resume", download: "Philip Bui - Resume.pdf" },
     { id: "cv", label: "cv.pdf", file: "cv", download: "Philip Bui - CV.pdf" },
   ],
   pages: [{ id: "academic_site", label: "Academic", href: "/academic/" }],

@@ -43,6 +43,7 @@ export const education = [
     schoolUrl: "https://www.nyu.edu/",
     start: "2026-09",
     end: null,
+    gpa: "4.0/4.0",
     notes: "Advised by Dr. Debra Laefer, Urban Modeling Group. Thesis: Quantify, Standardize, Mitigate: Uncertainty in 3D Models of Urban Environments for Autonomous Decision-Making.",
   },
 ];
