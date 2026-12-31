@@ -86,10 +86,10 @@ def main():
         names = script(work, data); (work/"out/index.html").write_text(page(names, style(work), data))
         shutil.copyfile(ROOT/"vendor/LICENSE-three.txt", work/"out/js/LICENSE-three.txt")
         for p in ROOT.glob("fonts/*.txt"): shutil.copyfile(p, work/"out/fonts"/p.name)
-        for p in [p for p in (work/"out").rglob("*") if p.suffix in (".js", ".html", ".json", ".bin")]:
+        shutil.copytree(ROOT/"archive", work/"out/archive", ignore=shutil.ignore_patterns("*.md"))  # frozen, so it goes as it is
+        for p in [p for p in (work/"out").rglob("*") if p.suffix in (".js", ".html", ".json", ".bin", ".css", ".stl")]:
             small = gzip.compress(p.read_bytes(), 9, mtime=0)
             if len(small) < p.stat().st_size * 0.95: p.with_name(p.name + ".gz").write_bytes(small)
-        shutil.copytree(ROOT/"archive", work/"out/archive", ignore=shutil.ignore_patterns("*.md"))  # frozen, so it goes as it is
         (work/"out").chmod(0o755)
         for p in OUT.rglob("*") if OUT.exists() else []:
             name = p.relative_to(OUT).as_posix(); to = work/"out"/name

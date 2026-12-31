@@ -7,7 +7,7 @@
     <title>Phi (archived version, 2026)</title>
     <meta name="robots" content="noindex" />
     <link rel="canonical" href="https://phbui.github.io/" />
-    <script type="module" crossorigin src="/archive/robot/assets/index-ChVBrGlJ.js"></script>
+    <script type="module" crossorigin src="/archive/robot/assets/index-D5sXpwDi.js"></script>
   </head>
   <body style="margin: 0;">
     <style>
@@ -20,6 +20,33 @@
       #frozen { position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #111; color: #fff; font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; text-align: center; }
       #frozen a { display: inline-block; padding: 4px 2px; color: #fff; text-decoration: underline; }
     </style>
+    <!-- the loading screen. It covers the page until the model stands and every picture is there -->
+    <style>
+      html.booting { overflow: hidden; }
+      #boot { position: fixed; inset: 0; z-index: 999; display: grid; place-content: center; justify-items: center; gap: 22px; background-color: #000; background-image: linear-gradient(rgba(255, 0, 0, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 0, 0, 0.5) 1px, transparent 1px); background-size: 32px 32px; background-position: center; transition: opacity 0.5s; }
+      #boot.done { opacity: 0; pointer-events: none; }
+      #boot pre, #boot p { margin: 0; font: bold 20px "Courier New", monospace; color: #fff; text-shadow: 0 0 5px rgba(255, 255, 255, 0.25), 0 0 10px rgba(255, 255, 255, 0.5); }
+      #boot pre { padding: 6px 10px; background: #000; }
+      #boot p { padding: 14px 18px; background: rgba(0, 0, 0, 0.9); border: 1px solid red; box-shadow: 0 0 5px rgba(254, 33, 70, 0.25), 0 0 15px rgba(254, 33, 70, 0.5); font-size: 16px; }
+      #boot span { display: inline-block; overflow: hidden; vertical-align: bottom; width: 13ch; animation: draw 1.4s steps(13) infinite alternate; }
+      @keyframes draw { from { width: 0; } to { width: 13ch; } }
+      @media (prefers-reduced-motion: reduce) { #boot span { animation: none; } #boot { transition: none; } }
+    </style>
+    <div id="boot" role="status"><pre aria-hidden="true">+---|<span>=============</span>-</pre><p>loading the 2023 to 2026 site...</p></div>
+    <script>
+    {
+    const root = document.documentElement, boot = document.getElementById('boot'), t0 = performance.now();
+    root.classList.add('booting');
+    const lift = () => { if (!boot.isConnected) return; boot.classList.add('done'); root.classList.remove('booting'); setTimeout(() => boot.remove(), 600); };
+    const pics = () => Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); })));
+    const least = () => new Promise(r => setTimeout(r, Math.max(0, 700 - (performance.now() - t0))));  // a flash of this screen would look like a fault
+    setTimeout(lift, 45000);  // nobody stays on this screen when a file never comes
+    const model = new Promise(r => (window.archiveReady ? r() : addEventListener('archive-ready', r)));
+    // the grid behind the page is a background picture, so it is asked for by hand
+    const grid = () => new Promise(r => { const u = /url\("?([^")]+)/.exec(getComputedStyle(document.querySelector('.background') ?? root).backgroundImage)?.[1]; if (!u) return r(); const i = new Image(); i.onload = i.onerror = r; i.src = u; });
+    model.then(() => Promise.all([pics(), grid(), least()])).then(lift);
+    }
+    </script>
     <p id="frozen" role="note">archived version, frozen on december 30, 2026. nothing here is updated. for current info, go to the <a href="/">main site</a> or the <a href="/academic/">academic site</a>.</p>
     <div id="root"></div>
   </body>
