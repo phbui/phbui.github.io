@@ -275,18 +275,6 @@ export const WORKS = [
     official: 'Metrics-Driven Safe RL. Tufts University.',
   },
   {
-    id: 'the-full-paper',
-    kind: 'paper',
-    y: 2026,
-    town: null,
-    label: 'the full co-pilot paper',
-    at: [{ city: 'shelf', place: 'shelf' }],
-    line: 'a longer version of the co-pilot paper. it is in the works.',
-    when: '2026. manuscript.',
-    links: [],
-    official: 'State-Wise Constrained Policy Shaping for Runtime Normative Supervision.',
-  },
-  {
     id: 'my-nyu-job',
     kind: 'job',
     y: 2026,
@@ -400,8 +388,7 @@ export const WORKS = [
     line: 'the paper behind the question kiosk. it is under review.',
     when: '2026.',
     links: [],
-    official:
-      'Do Agents Disclose What the Data Cannot Support? A Live-Data Benchmark for Abstention, Measurement-Uncertainty Caveats, and Missingness Disclosure over Municipal Open Data.',
+    official: 'A live-data benchmark of what agents disclose about municipal open data. Manuscript under review.',
   },
   {
     id: 'the-collective-site',
