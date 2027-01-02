@@ -258,7 +258,7 @@ export const WORKS = [
     line: 'do people like to drive a robot, or let it drive itself? we asked, with the same little robot balls.',
     when: 'september to december 2024. tufts, in medford.',
     with: 'Ju-Hung',
-    links: [['see the project', 'https://www.are.na/block/33345530']],
+    links: [['see the code', 'https://github.com/phbui/sphero-swarm']],
     official: 'Robot System Investigations. Tufts University.',
   },
   {
@@ -435,7 +435,7 @@ export const WORKS = [
     at: [{ city: 'boston', place: 'tufts-jcc' }],
     line: 'can an ai stand in for people when you teach a character to make faces?',
     when: 'december 2024 to may 2025. tufts, in medford.',
-    links: [['see the project', 'https://www.are.na/block/36403350']],
+    links: [['see the code and paper', 'https://github.com/phbui/persona']],
     official: 'LLMs Can Be Judgy Too. Tufts University.',
   },
   {
@@ -448,7 +448,7 @@ export const WORKS = [
     line: 'captions that also show tone, intent and emotion, made for neurodivergent viewers.',
     when: 'january to may 2025. tufts, in medford.',
     with: 'Cheyanne and Katharine',
-    links: [],
+    links: [['see the code', 'https://github.com/phbui/caption-enrichment']],
     official: 'Caption Enrichment. Tufts University.',
   },
   {
