@@ -1,0 +1,1277 @@
+/* Every colour, size, time and curve comes from theme.css, which tools/looks.py writes from js/data/tokens.js. tools/check-ui.py fails on a raw one.
+   The exceptions are 1 px lines, icon drawings and the two shapes of the page in @media, which cannot read a token. */
+@font-face {
+  font-family: Newsreader;
+  src: url(fonts/newsreader-500.woff2) format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Public Sans';
+  src: url(fonts/public-sans.woff2) format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  height: 100%;
+  background: var(--table);
+  -webkit-text-size-adjust: 100%;
+}
+/* the shell. Everything else is absolute inside it, and nothing is fixed */
+body {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--table);
+  color: var(--ink);
+  font: var(--t-body);
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: var(--tap);
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  font: var(--t-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--d-press);
+}
+/* a press answers at once and comes back slowly */
+button:active {
+  transform: translateY(1px) scale(0.98);
+  transition-duration: 0s;
+}
+button:disabled {
+  color: var(--soft);
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--edge);
+  text-underline-offset: var(--s1);
+}
+h1,
+h2 {
+  font: var(--t-title);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+/* the ring shows only for a visitor who uses the keyboard */
+body:not(.kb) :focus-visible {
+  outline: 0;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* the table */
+#stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  cursor: grab;
+}
+#gl,
+#still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* the loading picture lies exactly where the first picture of the model will be, and at the same scale. It goes on past both sides of the stage, and on the left under the column.
+   It was taken on a stage of --still-w by --still-h pixels, with --still-left and --still-right more at the sides. --still-least is its scale in a low window, and from --still-most pixels on the width decides. In a low window it lies a little higher, over the row of buttons */
+#still {
+  background: var(--table);
+  container-type: size;
+}
+#still::before {
+  --s: max(
+    var(--still-least),
+    100cqh / var(--still-h),
+    100cqw / var(--still-most),
+    (50cqw + var(--column)) / (var(--still-w) / 2 + var(--still-left)),
+    50cqw / (var(--still-w) / 2 + var(--still-right))
+  );
+  content: '';
+  position: absolute;
+  left: calc(50cqw - (var(--still-w) / 2 + var(--still-left)) * var(--s));
+  top: calc(50cqh - var(--still-h) / 2 * var(--s) - var(--still-up));
+  width: calc((var(--still-left) + var(--still-w) + var(--still-right)) * var(--s));
+  height: calc(var(--still-h) * var(--s));
+  background: var(--still) center/100% 100%;
+}
+/* the picture and the model reach under the column until it is in */
+#stage:has(> #still:not([hidden])),
+.entering #stage {
+  overflow: visible;
+}
+#gl {
+  opacity: 0;
+  transition: opacity var(--d-sheet);
+}
+.live #gl {
+  opacity: 1;
+}
+
+/* name plates */
+#flags {
+  position: absolute;
+  inset: 0;
+  z-index: 0; /* the plates stay under every button that follows */
+  pointer-events: none;
+}
+#flags {
+  transition: opacity var(--d-quick);
+}
+#flags:is(.off, .dim) {
+  opacity: 0;
+}
+#flags:is(.off, .dim) .flag {
+  pointer-events: none;
+}
+.flag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  min-height: 0;
+  padding: 0;
+  pointer-events: auto;
+  will-change: transform;
+  transition: none; /* a button's own transition would let a new plate slide in from the corner */
+}
+.flag .pole {
+  position: absolute;
+  left: -1px;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  transform-origin: bottom;
+  visibility: hidden;
+}
+.flag .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+/* the plate is 28 px high, and a finger may land 10 px above or below it */
+.flag .tag::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--plate-h) - var(--tap)) / 2) 0;
+}
+.flag b,
+.flag .hint {
+  font: var(--t-small);
+  font-weight: 600;
+  color: var(--plate-ink);
+  background: var(--plate-paper);
+  border-radius: var(--r-mark);
+}
+.flag b {
+  display: block;
+  padding: var(--s1) var(--s2);
+  box-shadow: var(--float);
+  visibility: hidden;
+}
+.flag b::before,
+.below small::before {
+  content: '';
+  display: inline-block;
+  width: var(--s2);
+  height: var(--s2);
+  border-radius: 50%;
+  background: var(--plate-act);
+  margin-right: var(--s2);
+  vertical-align: 1px;
+}
+.below b {
+  line-height: var(--s4);
+  text-align: center;
+}
+.below b::before {
+  display: none;
+}
+.below small {
+  display: block;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+/* the cities beside the world */
+.cities {
+  margin-top: var(--s2);
+}
+/* a place off the screen: one line with its name, its count and an arrow that points the way to it */
+.edge b {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.edge b::after {
+  content: '';
+  flex: none;
+  width: var(--s2);
+  height: var(--s2);
+  border: solid var(--plate-act);
+  border-width: 2px 2px 0 0;
+  rotate: calc(var(--way) + 45deg);
+}
+.edge.west b::after {
+  order: -1;
+}
+/* no room for the count */
+.brief .flag:not(.edge) small,
+.edge small span {
+  display: none;
+}
+.flag.edge .tag::before {
+  inset: calc(var(--s1) * -1);
+}
+.flag .ring {
+  position: absolute;
+  left: calc(var(--tap) / -2);
+  top: calc(var(--tap) / -2);
+  width: var(--tap);
+  height: var(--tap);
+  display: none;
+}
+.flag .ring::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--tap) - var(--dot-h)) / 2);
+  border-radius: 50%;
+  background: var(--plate-act);
+  box-shadow: 0 0 0 2px var(--plate-paper);
+}
+.flag.dot .tag,
+.flag.dot .pole {
+  visibility: hidden;
+}
+.flag.dot .tag * {
+  animation: none;
+  visibility: hidden;
+}
+.flag.dot .pole {
+  animation: none;
+}
+.flag.dot .ring {
+  display: block;
+}
+.flag .hint {
+  position: absolute;
+  left: var(--s3);
+  top: calc(var(--s3) * -1);
+  display: none;
+  padding: var(--s1);
+  line-height: var(--s4);
+}
+.flag.dot.more.up .hint {
+  display: block;
+}
+/* a place already visited has a hollow dot */
+.flag.seen b::before,
+.below .seen small::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--plate-act);
+}
+.flag.seen .ring::after {
+  background: var(--plate-paper);
+  box-shadow:
+    inset 0 0 0 3px var(--plate-act),
+    0 0 0 2px var(--plate-paper);
+}
+/* they come up last, one drawing apart. Three drawings, each held, and then rest */
+.flag.up b,
+.flag.up .pole {
+  animation: pop var(--d-base) step-end calc(var(--d) * var(--d-step)) both;
+}
+.flag.up .pole {
+  animation-name: grow;
+}
+@keyframes pop {
+  0% {
+    visibility: visible;
+    transform: scale(0.6);
+  }
+  33.33% {
+    visibility: visible;
+    transform: scale(1.08);
+  }
+  66.66% {
+    visibility: visible;
+    transform: scale(0.98);
+  }
+  100% {
+    visibility: visible;
+    transform: none;
+  }
+}
+@keyframes grow {
+  0% {
+    visibility: visible;
+    transform: scaleY(0.5);
+  }
+  33.33%,
+  100% {
+    visibility: visible;
+    transform: none;
+  }
+}
+.flag.hot b,
+.flag:hover b {
+  background: var(--plate-hot);
+}
+.flag:active {
+  transform: none;
+}
+.flag.press .tag {
+  margin-top: 1px;
+}
+.flag.press b {
+  background: var(--plate-hot);
+}
+.flag.press .ring::after {
+  scale: 0.8;
+}
+/* the first city's plate waves a few times, or until the first touch, in held steps */
+.flag.wave b {
+  animation: wave var(--d-hint) step-end 4;
+  visibility: visible;
+}
+@keyframes wave {
+  0%,
+  50% {
+    transform: none;
+  }
+  11.11%,
+  33.33% {
+    transform: rotate(-2deg);
+  }
+  22.22% {
+    transform: rotate(-4deg);
+  }
+  61.11%,
+  83.33% {
+    transform: rotate(2deg);
+  }
+  72.22% {
+    transform: rotate(4deg);
+  }
+}
+#ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s6);
+  height: var(--s6);
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--ghost);
+  opacity: 0;
+  pointer-events: none;
+}
+#ghost.tap {
+  animation: ghost var(--d-hint) var(--e-move) 1;
+}
+@keyframes ghost {
+  0% {
+    opacity: 0;
+    scale: 1.7;
+  }
+  35% {
+    opacity: 1;
+    scale: 1.25;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.8;
+  }
+  70% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+/* a line of text while a city is on its way */
+#going {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  translate: -50% -50%;
+  max-width: calc(100% - var(--s6));
+  width: max-content;
+  padding: var(--s3) var(--s5);
+  border-radius: var(--r-control);
+  background: var(--paper);
+  box-shadow: var(--float);
+  text-align: center;
+  pointer-events: none;
+}
+#going b {
+  display: block;
+  font: var(--t-title);
+}
+#going span {
+  font: var(--t-small);
+  color: var(--soft);
+}
+.open #going {
+  top: 27%;
+}
+
+/* the piece of the city stands here, in the picture under this button. It leads back to the map */
+#badge {
+  position: absolute;
+  top: calc(var(--head-h) + var(--safe-t) + var(--s2));
+  right: calc(var(--edge-x) - var(--s1));
+  width: var(--badge);
+  height: var(--badge);
+  min-height: 0;
+  padding: 0;
+  display: none;
+}
+.in-city:not(.nogl) #badge {
+  display: block;
+}
+
+/* the view buttons */
+#left,
+#tools {
+  position: absolute;
+  bottom: calc(var(--bar-h) + var(--safe-b) + var(--s4));
+  display: flex;
+  cursor: default;
+}
+#left {
+  left: var(--edge-x);
+  gap: var(--s2);
+}
+#left button,
+#tools {
+  background: var(--paper);
+  border-radius: var(--r-control);
+  box-shadow: var(--float);
+}
+#tools {
+  right: var(--edge-x);
+  flex-direction: column;
+}
+#tools button {
+  width: var(--tap);
+  height: var(--tap);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#tools button:focus-visible,
+.x:focus-visible {
+  outline-offset: -4px;
+}
+#tools .i-play {
+  fill: currentcolor;
+}
+#tools [aria-pressed='true'] .i-pause,
+#tools [aria-pressed='false'] .i-play {
+  display: none;
+}
+body:not(.in-city) #tools [data-tool='turn'],
+body:not(.away) #whole {
+  display: none;
+}
+.open :is(#left, #tools),
+.nogl :is(#left, #tools) {
+  display: none;
+}
+#stats {
+  position: absolute;
+  left: var(--edge-x);
+  bottom: calc(var(--bar-h) + var(--safe-b) + var(--s4) + var(--tap) + var(--s2));
+  padding: var(--s2);
+  border-radius: var(--r-mark);
+  background: var(--paper);
+  font: var(--t-ui);
+  white-space: pre;
+  overflow: hidden;
+  max-width: calc(100% - var(--edge-x) * 2 - var(--tap) - var(--s2));
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* the header: one row, and one line under it on the world */
+#head {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  padding: var(--safe-t) var(--edge-x) 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+#head .row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: calc(var(--head-h) - 1px);
+}
+h1 {
+  flex: 1;
+  padding-top: var(--s1); /* the serif sits high in its line */
+  white-space: nowrap;
+}
+#line {
+  text-wrap: balance;
+  font: var(--t-ui);
+  font-weight: 400;
+  padding-bottom: var(--s3);
+}
+/* a button with no box lines its words up with the margin of the page */
+.quiet,
+#up {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--s2);
+  font: var(--t-ui);
+}
+.quiet {
+  margin-right: calc(var(--s2) * -1);
+  text-align: right;
+  text-wrap: balance; /* where it does not fit in one line it takes two */
+}
+.quiet span span {
+  white-space: nowrap; /* the arrow stays with its word */
+}
+.quiet svg {
+  width: var(--s4);
+  height: var(--s4);
+  vertical-align: text-bottom;
+}
+#up:focus-visible,
+.quiet:focus-visible {
+  outline-offset: -4px;
+}
+#up {
+  flex: none;
+  gap: var(--s1);
+  margin-left: calc(var(--s2) * -1);
+}
+body:not(.in-city, .on-shelf) #up,
+body:not(.in-city) #where,
+.in-city h1 {
+  display: none;
+}
+#where {
+  flex: 1 0 auto;
+  max-width: 60%;
+  padding-top: var(--s1);
+  font: var(--t-name);
+  text-wrap: balance;
+}
+/* in a city and over a panel the phone header is one row */
+:is(.open, .in-city) #line {
+  display: none;
+}
+
+/* while the page loads the map has the whole screen, with the little town in the middle. Then the header and the bar slide in, or the column on a wide screen */
+#head,
+#bar,
+#side {
+  transition: transform calc(var(--d-sheet) * 1.5) var(--e-out);
+}
+html:not(.stuck) .loading :is(#head, #bar, #panel, #talk, #left, #tools, #badge) {
+  visibility: hidden;
+}
+html:not(.stuck) .loading #head {
+  transform: translateY(-100%);
+}
+html:not(.stuck) .loading :is(#bar, #panel, #talk) {
+  transform: translateY(100%);
+}
+/* the bar: one filled button, and words on both sides */
+#bar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: calc(var(--bar-h) + var(--safe-b));
+  padding: calc(var(--s2) - 1px) var(--edge-x) calc(var(--s2) + var(--safe-b));
+  display: flex;
+  justify-content: center;
+  gap: var(--s2);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+#bar button {
+  flex: 1;
+  max-width: 10rem;
+  white-space: nowrap;
+}
+#bar .main {
+  flex: 1.6;
+  max-width: 16rem;
+}
+.main,
+#bar .main {
+  background: var(--red);
+  color: var(--plate-on);
+}
+@media (hover: hover) {
+  .main:hover,
+  #bar .main:hover {
+    background: var(--hot);
+  }
+  .item:hover,
+  .btn:not(.main):hover,
+  #bar button:not(.main):hover {
+    background: var(--wash);
+  }
+}
+.btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--s3);
+  white-space: nowrap;
+}
+.btn:not(.main) {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+/* a sheet: it comes from the foot of a phone and floats over the live table */
+#panel,
+#talk {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  max-width: var(--sheet-w);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--float);
+  visibility: hidden;
+  transform: translateY(100%);
+  transition:
+    transform var(--d-back) var(--e-out),
+    visibility 0s var(--d-back);
+}
+.open:not(.scene) #panel,
+.scene #talk {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--d-sheet) var(--e-in);
+}
+#panel {
+  height: var(--stop-mid);
+}
+#panel[data-stop='peek'] {
+  height: var(--stop-peek);
+}
+#panel[data-stop='full'] {
+  height: var(--stop-full);
+}
+.open:not(.scene) #panel.glide {
+  transition: height var(--d-sheet) var(--e-in);
+}
+.open:not(.scene) #panel.held {
+  transition: none;
+}
+#panel[data-stop='peek'] .foot {
+  display: none;
+}
+.open #bar {
+  visibility: hidden;
+  transition: visibility 0s var(--d-sheet);
+}
+/* the text of the next card fades in, and the sheet stays */
+#panel.swap > :not(.grab) {
+  animation: appear var(--d-quick);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+/* a small bar to pull, inside a target as wide as a thumb */
+.grab {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: var(--s8);
+  padding: 0;
+  touch-action: none;
+}
+.grab::before {
+  content: '';
+  position: absolute;
+  top: var(--s2);
+  left: 50%;
+  translate: -50% 0;
+  width: var(--s6);
+  height: var(--s1);
+  border-radius: var(--r-mark);
+  background: var(--edge);
+}
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: var(--s5) var(--s1) 0 var(--edge-x);
+  touch-action: none;
+}
+.top h2 {
+  flex: 1;
+  padding-top: var(--s2);
+  outline: 0;
+}
+.x {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s1) var(--edge-x) calc(var(--s4) + var(--safe-b));
+}
+.foot {
+  display: flex;
+  gap: var(--s2);
+  padding: var(--s2) var(--edge-x) calc(var(--s2) + var(--safe-b));
+  border-top: 1px solid var(--line);
+}
+
+/* what a panel holds */
+.scroll p {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+.scroll p + p {
+  margin-top: var(--s3);
+}
+.scroll .meta,
+.small,
+.also h3,
+small {
+  font: var(--t-small);
+  color: var(--soft);
+}
+.scroll p + .meta {
+  margin-top: var(--s2);
+}
+.scroll .small {
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s5);
+}
+.scroll p + .links {
+  margin-top: var(--s2);
+}
+.links.column {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font: var(--t-ui);
+}
+.also {
+  margin-top: var(--s4);
+}
+.also h3 + button {
+  border-top: 0;
+}
+.also button,
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: var(--s2) 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font: var(--t-body);
+  text-align: left;
+}
+.item span {
+  flex: 1;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  margin-top: var(--s3);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  text-align: left;
+}
+.switch span {
+  flex: 1;
+}
+.switch i {
+  position: relative;
+  flex: none;
+  width: var(--s7);
+  height: var(--s5);
+  border-radius: var(--s3);
+  border: 2px solid var(--ink);
+}
+.switch i::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: var(--s4);
+  height: var(--s4);
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform var(--d-quick);
+}
+.switch[aria-checked='true'] i {
+  background: var(--ink);
+}
+.switch[aria-checked='true'] i::after {
+  background: var(--paper);
+  transform: translateX(var(--s5));
+}
+
+/* the list */
+.find {
+  display: block;
+  width: 100%;
+  height: var(--tap);
+  padding: 0 var(--s3);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-control);
+  background: var(--field);
+}
+.find::placeholder {
+  color: var(--soft);
+}
+.by {
+  display: flex;
+  align-items: center;
+  margin-top: var(--s1);
+  font: var(--t-small);
+  color: var(--soft);
+}
+.by button {
+  min-width: var(--tap);
+  padding: 0 var(--s3);
+  font-weight: 400;
+}
+.by [aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--s1);
+}
+h3.g {
+  margin-top: var(--s4);
+  font: var(--t-name);
+}
+.rows h3.g:first-child {
+  margin-top: 0;
+}
+.g button {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+}
+.g button::before {
+  content: '';
+  flex: none;
+  width: var(--s2);
+  height: var(--s2);
+  border-radius: 50%;
+  background: var(--red);
+}
+.g small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.scroll ul {
+  list-style: none;
+  padding: 0;
+}
+.item.hot {
+  background: var(--wash);
+}
+.none {
+  padding: var(--s4) 0;
+  color: var(--soft);
+}
+.lab h3 {
+  margin-top: var(--s5);
+  font: var(--t-ui);
+}
+.scroll :is(.lab ul, .credits) {
+  padding-left: var(--s4);
+  list-style: disc;
+}
+:is(.lab, .credits) li {
+  margin-top: var(--s2);
+}
+.credits li {
+  margin-bottom: var(--s4);
+}
+.credits b {
+  font-weight: 600;
+}
+.credits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+/* the scene: a small sheet with the speaker, the words and two buttons */
+.said {
+  padding: var(--s4) var(--edge-x) var(--s2);
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--s5);
+  padding-right: var(--s6);
+  font: var(--t-ui);
+}
+.true {
+  padding: 0 var(--s1);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  border-radius: var(--r-mark);
+  font: var(--t-small);
+  font-weight: 600;
+}
+.count {
+  margin-left: auto;
+  font: var(--t-small);
+  color: var(--soft);
+}
+#talk .x {
+  position: absolute;
+  right: var(--s1);
+  top: var(--s1);
+}
+.words {
+  min-height: 2lh;
+  margin-top: var(--s1);
+  font: var(--t-say);
+}
+/* four words at a time, one drawing apart. The box has its full size from the start */
+.words span {
+  animation: word var(--d-base) var(--held-3) calc(var(--i) * var(--d-step)) both;
+}
+@keyframes word {
+  from {
+    opacity: 0;
+  }
+}
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.reply:not(:empty) {
+  margin-top: var(--s3);
+}
+#talk .foot {
+  border-top: 0;
+}
+
+/* no webgl, or "plain list" */
+.nogl :is(#gl, #flags, #ghost) {
+  display: none;
+}
+.rebuild {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+/* under the words of an opening that failed */
+#opening .rebuild {
+  position: static;
+  translate: none;
+  margin-top: var(--s3);
+  pointer-events: auto;
+}
+/* there the opening is smaller, and a finger is not */
+@media (max-height: 480px) {
+  #opening .rebuild {
+    scale: 1.18;
+  }
+}
+
+/* from 840 px, and on a phone held sideways, the panel is a column beside the table. theme.css sets --wide, --low and --side for the same two shapes */
+@media (min-width: 840px), (max-height: 480px) and (orientation: landscape) {
+  #side {
+    --edge-x: var(--s5);
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    width: calc(var(--side) + var(--safe-l));
+    padding-left: var(--safe-l);
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border-right: 1px solid var(--line);
+  }
+  html:not(.stuck) .loading #side {
+    transform: translateX(-100%);
+  }
+  html:not(.stuck) .loading :is(#head, #bar, #panel) {
+    transform: none;
+  }
+  #stage {
+    left: var(--column);
+  }
+  #head,
+  #bar,
+  #panel,
+  .open:not(.scene) #panel {
+    position: relative;
+    inset: auto;
+    max-width: none;
+    margin: 0;
+  }
+  #panel,
+  #panel[data-stop],
+  .open:not(.scene) #panel {
+    order: 1;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    height: auto;
+    visibility: visible;
+    transform: none;
+    transition: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #bar {
+    order: 2;
+  }
+  .grab {
+    display: none;
+  }
+  .top {
+    padding-top: var(--s4);
+    touch-action: auto;
+  }
+  .in-city:not(.open) #line {
+    display: block;
+  }
+  /* the column is narrow, so the way to the other site is smaller here */
+  #head .row {
+    gap: var(--s1);
+  }
+  .quiet {
+    padding-left: 0;
+    font: var(--t-small);
+    font-weight: 600;
+  }
+  /* at home the list is the quieter thing under his name */
+  .home .top h2 {
+    font: var(--t-name);
+    padding-top: 0;
+  }
+  /* a card has the filled button while it is open */
+  .open #bar {
+    visibility: visible;
+  }
+  .open #bar .main {
+    background: none;
+    color: inherit;
+  }
+  .scene #panel .foot {
+    display: none;
+  }
+  .open:not(.scene, .nogl) :is(#left, #tools) {
+    display: flex;
+  }
+  #left,
+  #tools {
+    bottom: calc(var(--s5) + var(--safe-b));
+  }
+  #left {
+    left: var(--s5);
+  }
+  #tools {
+    right: calc(var(--s5) + var(--safe-r));
+  }
+  .in-city #line {
+    padding-top: var(--s1);
+  }
+  #stats {
+    left: var(--s5);
+    bottom: calc(var(--s5) + var(--safe-b) + var(--tap) + var(--s2));
+  }
+  #badge {
+    top: var(--s4);
+    right: calc(var(--s5) + var(--safe-r));
+  }
+  #talk {
+    --edge-x: var(--s5);
+    left: calc(var(--side) + var(--s5));
+    right: var(--s5);
+    bottom: var(--s5);
+    border-radius: var(--r-sheet);
+    transform: translateY(calc(100% + var(--s5)));
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #side,
+  #talk {
+    --edge-x: var(--s4);
+  }
+  #bar {
+    height: auto;
+    padding: calc(var(--s1) - 1px) var(--s4) calc(var(--s1) + var(--safe-b));
+  }
+  /* one row of buttons under the table */
+  #left,
+  #tools {
+    bottom: calc(var(--s3) + var(--safe-b));
+  }
+  #left {
+    left: var(--s3);
+  }
+  #tools {
+    right: calc(var(--s3) + var(--safe-r));
+    flex-direction: row;
+  }
+  .top {
+    padding-top: var(--s2);
+  }
+  .foot {
+    padding-block: var(--s1);
+  }
+  /* the name of the city leaves room for two lines beside it */
+  #where {
+    padding-top: 0;
+    font: var(--t-ui);
+  }
+  :is(.open, .in-city) #side #line,
+  .home .top {
+    display: none;
+  }
+  /* a phone on its side has the same few buttons as an upright one */
+  #tools :is([data-tool='turn'], [data-tool='pause']),
+  .open:not(.scene, .nogl) :is(#left, #tools) {
+    display: none;
+  }
+  .scene #bar {
+    visibility: hidden;
+  }
+  /* the scene takes the column, so the picture stays free */
+  #talk {
+    left: 0;
+    right: auto;
+    top: calc(var(--head-h) + var(--safe-t));
+    bottom: 0;
+    z-index: 6;
+    width: calc(var(--side) + var(--safe-l) - 1px);
+    padding-left: var(--safe-l);
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: translateX(-100%);
+  }
+  .said {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .who {
+    margin-top: auto; /* the words stand right above the buttons */
+  }
+}
+/* on a phone turn and pause are under "more" */
+@media (max-width: 839px) and (orientation: portrait) {
+  #tools :is([data-tool='turn'], [data-tool='pause']) {
+    display: none;
+  }
+}
+
+/* reduced motion, from the system or from the switch: nothing moves, words stand at once and a new picture only fades in */
+.calm *,
+.calm *::before,
+.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.calm .flag.up :is(b, .pole) {
+  visibility: visible;
+}
+.calm .flag.dot :is(b, .pole) {
+  visibility: hidden;
+}
+.calm #gl {
+  transition: opacity var(--d-quick) !important;
+}

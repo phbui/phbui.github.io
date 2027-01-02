@@ -1,0 +1,124 @@
+/* Written by tools/looks.py from js/data/tokens.js and the look. Do not edit by hand. */
+:root {
+  --plate-paper: #fbfaf7;
+  --plate-ink: #1c1b19;
+  --plate-act: #a93720;
+  --plate-hot: #ffe9c4;
+  --plate-bulb: #fff0dc;
+  --plate-on: #ffffff;
+  --tap: 48px;
+  --plate-h: 28px;
+  --dot-h: 12px;
+  --head-h: 56px;
+  --bar-h: 64px;
+  --badge: 88px;
+  --sheet-w: 560px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --r-mark: 4px;
+  --r-control: 8px;
+  --r-sheet: 16px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --edge-x: max(var(--s4), var(--safe-l), var(--safe-r));
+  --stop-peek: calc(112px + var(--safe-b));
+  --stop-mid: min(52svh, 440px);
+  --stop-full: calc(100svh - 72px);
+  --sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: Newsreader, Georgia, 'Times New Roman', serif;
+  --t-small: 400 .8125rem/1.25rem var(--sans);
+  --t-ui: 600 .9375rem/1.25rem var(--sans);
+  --t-body: 400 1.0625rem/1.5rem var(--sans);
+  --t-say: 400 1.25rem/1.75rem var(--sans);
+  --t-name: 500 1.25rem/1.375rem var(--serif);
+  --t-title: 500 clamp(1.625rem, 1.439rem + .762vw, 2.125rem)/1.15 var(--serif);
+  --measure: 34em;
+  --float: 0 1px 2px rgb(28 27 25/.18), 0 8px 24px rgb(28 27 25/.14);
+  --d-press: 80ms;
+  --d-step: 83.333ms;
+  --d-quick: 167ms;
+  --d-base: 250ms;
+  --d-sheet: 333ms;
+  --d-back: 250ms;
+  --d-flight: 1000ms;
+  --d-enter: 1600ms;
+  --d-leave: 1000ms;
+  --d-hint: 1500ms;
+  --e-in: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --e-out: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --e-move: cubic-bezier(0.2, 0, 0, 1);
+  --held-3: steps(3, end);
+  --column: 0px;
+  --still-up: 0px;
+  --still-most: 1474;
+}
+
+@media (min-width: 840px), (max-height: 480px) and (orientation: landscape) {
+:root {
+  --wide: 1;
+  --side: clamp(340px, 27vw, 400px);
+  --column: calc(var(--side) + var(--safe-l));
+  --badge: 128px;
+}
+}
+@media (max-height: 480px) and (orientation: landscape) {
+:root {
+  --low: 1;
+  --still-up: 36px;
+  --side: 320px;
+  --badge: 72px;
+  --tap: 44px;
+  --head-h: 48px;
+  --t-title: 500 1.375rem/1.15 var(--serif);
+}
+}
+
+:root {
+  --paper: #fff8ea;
+  --ink: #33274a;
+  --soft: #655776;
+  --edge: #8f7f9c;
+  --line: #e6d6c6;
+  --red: #b8391f;
+  --hot: #982b14;
+  --table: #b9a7b5;
+  --field: #fffdf7;
+  --wash: #f6e6d0;
+  --ghost: rgba(255,248,234,.55);
+  --rim: #fff8ea;
+  --town-wall: #f4e3c4;
+  --town-roof: #fffaf0;
+  --town-brick: #cf6a50;
+  --town-gold: #e8a94a;
+  --town-glass: #8fb6c4;
+  --town-leaf: #8c9c64;
+  --town-ground: #e0b795;
+  --town-foot: #5b4652;
+  --town-dark: #4f4a78;
+  color-scheme: light;
+  --still: url(img/still-chalk-desktop.jpg);
+  --still-w: 1051;
+  --still-h: 900;
+  --still-left: 700;
+  --still-right: 260;
+  --still-least: 0.977px;
+}
+
+@media (max-width: 560px) {
+:root {
+  --still: url(img/still-chalk-phone.jpg);
+  --still-w: 390;
+  --still-h: 932;
+  --still-left: 45;
+  --still-right: 45;
+  --still-least: 1px;
+}
+}

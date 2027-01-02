@@ -1,0 +1,30 @@
+{
+  "id": "newyork",
+  "kind": "metro",
+  "plate": "new york city",
+  "country": "united states",
+  "lon": -73.98,
+  "lat": 40.706,
+  "w": 48400,
+  "h": 48000,
+  "places": [
+    {"id": "nyu-370jay", "plate": "nyu tandon", "precision": "building", "e": 23578, "n": 22526, "y": 60.0, "where": "on the map: 370 jay street, in brooklyn."},
+    {"id": "cuny-law", "plate": "cuny law", "precision": "building", "where": "on the map: the cuny school of law, in queens.", "e": 27211, "n": 28680, "y": 68.0, "stem": 104},
+    {"id": "nyc", "plate": "somewhere in new york", "precision": "city", "where": "on the map: somewhere in new york. the records name no building."}
+  ],
+  "bridges": [
+    {"name": "brooklyn bridge", "a": [22480, 24286], "b": [23057, 23696], "y": 24, "towers": 2},
+    {"name": "manhattan bridge", "a": [23493, 23720], "b": [23151, 24504], "y": 24, "towers": 2},
+    {"name": "williamsburg bridge", "a": [25260, 24705], "b": [24478, 25006], "y": 24, "towers": 2},
+    {"name": "queensboro bridge", "a": [26718, 29441], "b": [25843, 29927], "y": 24, "towers": 2},
+    {"name": "robert f. kennedy bridge", "a": [28442, 32488], "b": [28746, 31979], "y": 24, "towers": 2},
+    {"name": "bronx-whitestone bridge", "a": [37061, 34225], "b": [36524, 35290], "y": 40, "towers": 2},
+    {"name": "throgs neck bridge", "a": [39808, 34620], "b": [39380, 36450], "y": 40, "towers": 2},
+    {"name": "verrazzano-narrows bridge", "a": [17987, 12512], "b": [19702, 13263], "y": 60, "towers": 2},
+    {"name": "george washington bridge", "a": [25644, 40356], "b": [26933, 40052], "y": 60, "towers": 2}
+  ],
+  "credits": ["nyc", "census", "overture", "osm"],
+  "tiles": {"22-21": 15689, "22-22": 7955, "22-23": 3384, "23-21": 14548, "23-22": 10389, "23-23": 5274, "24-21": 13147, "24-22": 7258, "24-23": 4432, "26-27": 9388, "26-28": 10022, "26-29": 1050, "27-27": 4250, "27-28": 1935, "27-29": 9293, "28-27": 5765, "28-28": 4501, "28-29": 12817},
+  "first": {"e": 25395, "n": 25603, "w": 5633, "h": 8154},
+  "tiled": true
+}

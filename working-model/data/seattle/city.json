@@ -1,0 +1,22 @@
+{
+  "id": "seattle",
+  "kind": "city",
+  "plate": "seattle",
+  "country": "united states",
+  "lon": -122.343,
+  "lat": 47.6175,
+  "places": [
+    {"id": "amazon-hq", "plate": "amazon headquarters", "precision": "building", "where": "on the map: the amazon headquarters in seattle. the tool was for the pdx7 warehouse in salem, oregon.", "e": 4217, "n": 4339, "y": 152.0}
+  ],
+  "bridges": [
+    {"name": "aurora bridge", "a": [3648, 7979], "b": [3657, 7478], "y": 48, "towers": 0},
+    {"name": "ship canal bridge", "a": [5497, 8662], "b": [5507, 8254], "y": 52, "towers": 0},
+    {"name": "university bridge", "a": [5697, 8493], "b": [5793, 8681], "y": 12, "towers": 0}
+  ],
+  "credits": ["seattle", "usgs", "census", "overture", "osm"],
+  "w": 8000,
+  "h": 9000,
+  "first": {"e": 4217, "n": 4339, "w": 2000, "h": 2000},
+  "tiles": {"3-3": 1383, "3-4": 7367, "3-5": 11496, "4-3": 6907, "4-4": 7190, "4-5": 5271, "5-3": 9094, "5-4": 10480, "5-5": 13924},
+  "tiled": true
+}
